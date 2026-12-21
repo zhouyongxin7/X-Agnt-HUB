@@ -70,13 +70,51 @@ class HubRepository(
             "gemini-2.5-flash" to "gemini-3.8-flash",
             "deepseek-chat" to "deepseek-flash",
             "qwen-plus" to "qwen3.8-flash",
-            "glm-4-flash" to "glm-4.7-flash"
+            "glm-4-flash" to "glm-4.7-flash",
+            // Audited against official docs 2026-12-21: retired/stale defaults
+            // from the 24-provider preset round.
+            "ernie-4.5-turbo-128k" to "ernie-5.1",
+            "hunyuan-turbos-latest" to "hy4-flash",
+            "minimax-m2" to "MiniMax-M3.1-Flash",
+            "step-2-16k" to "step-3.7-flash",
+            "generalv3.5" to "4.0Ultra",
+            "command-a-03-2025" to "command-a-plus-05-2026",
+            "llama-3.3-70b-versatile" to "openai/gpt-oss-120b",
+            "meta-llama/llama-3.3-70b-instruct-turbo" to "moonshotai/Kimi-K3.1-Pro"
         )
+        // Presets removed 2026-12-21: Yi's API shut down entirely and
+        // Perplexity replaced chat/completions with a different protocol.
+        // Drop seeded copies the user never configured; keep (disabled) any
+        // with a key so nothing of theirs silently disappears.
+        val removedProviders = setOf("yi", "perplexity")
         db.modelConfigDao().getAll().forEach { config ->
+            if (config.provider in removedProviders) {
+                if (!config.hasKey) db.modelConfigDao().delete(config)
+                else if (config.enabled) {
+                    db.modelConfigDao().update(config.copy(enabled = false))
+                }
+                return@forEach
+            }
             val newModel = retired[config.modelId.trim().lowercase()]
-            val newBase = if (config.provider == "deepseek" &&
-                config.baseUrl.trimEnd('/') == "https://api.deepseek.com/v1"
-            ) "https://api.deepseek.com" else config.baseUrl
+            val oldBase = config.baseUrl.trimEnd('/')
+            val newBase = when {
+                config.provider == "deepseek" &&
+                    oldBase == "https://api.deepseek.com/v1" ->
+                    "https://api.deepseek.com"
+                config.provider == "hunyuan" &&
+                    oldBase == "https://api.hunyuan.cloud.tencent.com/v1" ->
+                    "https://tokenhub.tencentmaas.com/v1"
+                config.provider == "cohere" &&
+                    oldBase == "https://api.cohere.com/compatibility/v1" ->
+                    "https://api.cohere.ai/compatibility/v1"
+                config.provider == "together" &&
+                    oldBase == "https://api.together.xyz/v1" ->
+                    "https://api.together.ai/v1"
+                config.provider == "ollama" &&
+                    oldBase == "http://10.0.2.2:11434/v1" ->
+                    "http://192.168.1.100:11434/v1"
+                else -> config.baseUrl
+            }
             if (newModel != null || newBase != config.baseUrl) {
                 db.modelConfigDao().update(
                     config.copy(
@@ -112,6 +150,7 @@ class HubRepository(
         db.modelConfigDao().update(config.copy(enabled = enabled))
 
     private fun endpointOf(config: ModelConfigEntity): ModelEndpoint = ModelEndpoint(
+        provider = config.provider,
         baseUrl = config.baseUrl,
         modelId = config.modelId,
         apiKey = KeystoreCrypto.decrypt(config.encryptedKey),

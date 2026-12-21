@@ -42,6 +42,10 @@ class OpenAiCompatibleAdapter(
             }
             // Some providers (e.g. Zhipu) have no GET /models endpoint, so test
             // with a minimal real chat completion instead: validates key + model.
+            // Current defaults are reasoning models: a 1-token cap is eaten by
+            // thinking (empty content / 400 on OpenAI), and several providers
+            // reject a non-default temperature outright. So: no temperature,
+            // and a 1024-token budget under the field name each provider uses.
             val payload = JSONObject()
                 .put("model", endpoint.modelId)
                 .put(
@@ -50,8 +54,15 @@ class OpenAiCompatibleAdapter(
                         JSONObject().put("role", "user").put("content", "hi")
                     )
                 )
-                .put("max_tokens", 1)
                 .put("stream", false)
+            when (endpoint.provider) {
+                // max_tokens is deprecated/rejected here; budget includes thinking.
+                "openai", "kimi", "qwen", "grok", "groq", "minimax" ->
+                    payload.put("max_completion_tokens", 1024)
+                // Unknown/custom endpoints: send no cap rather than guess a field.
+                "custom", "" -> Unit
+                else -> payload.put("max_tokens", 1024)
+            }
             val request = Request.Builder()
                 .url(normalizeBase(endpoint.baseUrl) + "/chat/completions")
                 .authorize(endpoint)
@@ -97,8 +108,13 @@ class OpenAiCompatibleAdapter(
             val payload = JSONObject()
                 .put("model", endpoint.modelId)
                 .put("messages", messages)
-                .put("temperature", endpoint.temperature)
                 .put("stream", true)
+            // 0.7 is the untouched default: omit it, because Claude/OpenAI/Kimi/
+            // MiniMax reject or fix temperature and would 400 on every message.
+            // Only an explicitly changed value is sent, as the user set it.
+            if (endpoint.temperature != 0.7) {
+                payload.put("temperature", endpoint.temperature)
+            }
 
             val request = Request.Builder()
                 .url(normalizeBase(endpoint.baseUrl) + "/chat/completions")
@@ -157,10 +173,31 @@ class OpenAiCompatibleAdapter(
 
     private fun parseDelta(data: String): String {
         return try {
-            val choices = JSONObject(data).optJSONArray("choices") ?: return ""
+            val root = JSONObject(data)
+            // Some aggregators (e.g. OpenRouter) can send an error chunk after
+            // HTTP 200, mid-stream; surface it instead of ending silently.
+            root.optJSONObject("error")?.let { err ->
+                throw AdapterException(
+                    "请求失败：" + err.optString("message", err.toString()).take(200)
+                )
+            }
+            val choices = root.optJSONArray("choices") ?: return ""
             if (choices.length() == 0) return ""
             val delta = choices.optJSONObject(0)?.optJSONObject("delta") ?: return ""
-            delta.optString("content", "")
+            // content is normally a string; Mistral can send a list of chunks.
+            when (val content = delta.opt("content")) {
+                is String -> content
+                is JSONArray -> buildString {
+                    for (i in 0 until content.length()) {
+                        val part = content.optJSONObject(i)
+                        if (part != null) append(part.optString("text", ""))
+                        else append(content.optString(i, ""))
+                    }
+                }
+                else -> ""
+            }
+        } catch (e: AdapterException) {
+            throw e
         } catch (e: Exception) {
             ""
         }

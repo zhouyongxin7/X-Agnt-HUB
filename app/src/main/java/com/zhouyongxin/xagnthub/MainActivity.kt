@@ -162,6 +162,7 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
                     },
                     onDeleteConversation = viewModel::deleteConversation,
                     onSend = viewModel::sendMessage,
+                    onSendNew = viewModel::sendInNewConversation,
                     onStop = viewModel::stopSending,
                     onGoModels = { selectedTab = 4 }
                 )

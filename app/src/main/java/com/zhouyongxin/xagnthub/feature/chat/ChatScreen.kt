@@ -1,6 +1,7 @@
 package com.zhouyongxin.xagnthub.feature.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,7 @@ fun ChatScreen(
     onNewConversation: (modelId: Long, agentId: Long) -> Unit,
     onDeleteConversation: (ConversationEntity) -> Unit,
     onSend: (ConversationEntity, ModelConfigEntity, AgentEntity?, String) -> Unit,
+    onSendNew: (ModelConfigEntity, AgentEntity?, String) -> Unit,
     onStop: () -> Unit,
     onGoModels: () -> Unit
 ) {
@@ -208,6 +210,15 @@ fun ChatScreen(
             }
         }
 
+        val doSend = {
+            val text = input.trim()
+            val currentModel = model
+            if (text.isNotEmpty() && currentModel != null && !isSending) {
+                input = ""
+                if (conversation == null) onSendNew(currentModel, agent, text)
+                else onSend(conversation, currentModel, agent, text)
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -220,52 +231,45 @@ fun ChatScreen(
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("问任何 AI…") },
                 shape = RoundedCornerShape(28.dp),
-                maxLines = 4
+                maxLines = 4,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                ),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Send
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onSend = { doSend() }
+                )
             )
             Spacer(Modifier.width(8.dp))
-            if (isSending) {
-                IconButton(onClick = onStop) {
-                    Icon(Icons.Filled.Stop, contentDescription = "停止生成")
-                }
-            } else {
-                IconButton(
-                    onClick = {
-                        val text = input
-                        val currentModel = model ?: return@IconButton
-                        if (conversation == null) {
-                            onNewConversation(currentModel.id, selectedAgentId)
-                            // Conversation is created asynchronously; ask user to tap send again.
-                            input = text
-                        } else {
-                            input = ""
-                            onSend(conversation, currentModel, agent, text)
-                        }
-                    },
-                    enabled = input.isNotBlank(),
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (input.isNotBlank()) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant
-                        )
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "发送",
-                        tint = if (input.isNotBlank()) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSending || input.isNotBlank()) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceVariant
                     )
-                }
+                    .clickable(enabled = isSending || input.isNotBlank()) {
+                        if (isSending) onStop() else doSend()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    if (isSending) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
+                    contentDescription = if (isSending) "停止生成" else "发送",
+                    modifier = Modifier.size(22.dp),
+                    tint = if (isSending || input.isNotBlank())
+                        MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        }
-        if (conversation == null && input.isNotBlank()) {
-            Text(
-                "首次发送前会先创建对话，创建后再点一次发送。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
         }
     }
 }

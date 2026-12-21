@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Runtime credentials for one model call. Built in memory only. */
 data class ModelEndpoint(
+    val provider: String = "",
     val baseUrl: String,
     val modelId: String,
     val apiKey: String,

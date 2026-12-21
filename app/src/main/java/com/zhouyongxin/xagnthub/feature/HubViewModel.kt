@@ -124,6 +124,20 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** First message of a brand-new chat: create the conversation and send
+     *  immediately, instead of making the user tap send twice. */
+    fun sendInNewConversation(config: ModelConfigEntity, agent: AgentEntity?, text: String) {
+        if (text.isBlank() || _isSending.value) return
+        viewModelScope.launch {
+            val id = repository.createConversation(config.id, agent?.id ?: 0L)
+            selectConversation(id)
+            sendMessage(
+                ConversationEntity(id = id, title = "新对话", modelConfigId = config.id, agentId = agent?.id ?: 0L),
+                config, agent, text
+            )
+        }
+    }
+
     fun deleteConversation(conversation: ConversationEntity) {
         viewModelScope.launch {
             repository.deleteConversation(conversation)
