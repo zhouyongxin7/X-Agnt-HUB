@@ -30,6 +30,7 @@ class HubRepository(
 
     /** First-launch seed: provider templates (unconnected) + departments. */
     suspend fun seedIfEmpty() {
+        migrateRetiredPresets()
         if (db.modelConfigDao().count() == 0) {
             ProviderPresets.all.forEach { preset ->
                 db.modelConfigDao().insert(
@@ -50,6 +51,38 @@ class HubRepository(
                         name = seed.name,
                         role = seed.role,
                         systemPrompt = seed.prompt
+                    )
+                )
+            }
+        }
+    }
+
+    /**
+     * Saved configs created from older presets keep retired model IDs forever;
+     * rewrite known-retired IDs (and DeepSeek's old base URL) to current ones
+     * so users never have to re-test provider by provider.
+     */
+    private suspend fun migrateRetiredPresets() {
+        val retired = mapOf(
+            "gpt-4o-mini" to "gpt-6.3-astra",
+            "claude-sonnet-4-5" to "claude-sonnet-5-5",
+            "gemini-2.5-flash" to "gemini-3.8-flash",
+            "deepseek-chat" to "deepseek-flash",
+            "qwen-plus" to "qwen3.8-flash",
+            "glm-4-flash" to "glm-4.7-flash"
+        )
+        db.modelConfigDao().getAll().forEach { config ->
+            val newModel = retired[config.modelId.trim().lowercase()]
+            val newBase = if (config.provider == "deepseek" &&
+                config.baseUrl.trimEnd('/') == "https://api.deepseek.com/v1"
+            ) "https://api.deepseek.com" else config.baseUrl
+            if (newModel != null || newBase != config.baseUrl) {
+                db.modelConfigDao().update(
+                    config.copy(
+                        modelId = newModel ?: config.modelId,
+                        baseUrl = newBase,
+                        lastTestOk = null,
+                        lastTestAt = 0
                     )
                 )
             }

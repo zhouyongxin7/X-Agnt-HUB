@@ -15,9 +15,9 @@ data class ProviderPreset(
 
 object ProviderPresets {
     val all: List<ProviderPreset> = listOf(
-        ProviderPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
+        ProviderPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-6.3-astra"),
         ProviderPreset(
-            "claude", "Claude", "https://api.anthropic.com/v1", "claude-sonnet-4-5",
+            "claude", "Claude", "https://api.anthropic.com/v1", "claude-sonnet-5-5",
             note = "经 OpenAI 兼容接口接入"
         ),
         ProviderPreset(
@@ -28,11 +28,11 @@ object ProviderPresets {
         ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash"),
         ProviderPreset(
             "qwen", "通义千问",
-            "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"
+            "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash"
         ),
         ProviderPreset(
             "zhipu", "智谱 AI",
-            "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"
+            "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash"
         ),
         ProviderPreset(
             "ollama", "Ollama", "http://10.0.2.2:11434/v1", "llama3.1",

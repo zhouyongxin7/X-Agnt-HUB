@@ -15,6 +15,9 @@ interface ModelConfigDao {
     @Query("SELECT * FROM model_configs WHERE id = :id")
     suspend fun getById(id: Long): ModelConfigEntity?
 
+    @Query("SELECT * FROM model_configs ORDER BY id ASC")
+    suspend fun getAll(): List<ModelConfigEntity>
+
     @Query("SELECT COUNT(*) FROM model_configs")
     suspend fun count(): Int
 
