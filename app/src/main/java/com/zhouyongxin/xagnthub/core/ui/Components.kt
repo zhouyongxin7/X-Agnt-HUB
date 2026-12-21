@@ -1,6 +1,11 @@
 package com.zhouyongxin.xagnthub.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,26 +51,26 @@ fun HubCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val dark = isSystemInDarkTheme()
     val shape = RoundedCornerShape(28.dp)
     val glass = if (dark) {
-        androidx.compose.ui.graphics.Brush.verticalGradient(
+        Brush.verticalGradient(
             listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f))
         )
     } else {
-        androidx.compose.ui.graphics.Brush.verticalGradient(
+        Brush.verticalGradient(
             listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.55f))
         )
     }
     val rim = if (dark) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.95f)
     var m = modifier
         .fillMaxWidth()
-        .androidx.compose.ui.draw.shadow(14.dp, shape, clip = false)
+        .shadow(14.dp, shape, clip = false)
         .clip(shape)
         .background(glass)
-        .androidx.compose.foundation.border(1.dp, rim, shape)
+        .border(1.dp, rim, shape)
     if (onClick != null) {
-        m = m.androidx.compose.foundation.clickable { onClick() }
+        m = m.clickable { onClick() }
     }
     Box(modifier = m) { content() }
 }
