@@ -82,4 +82,8 @@ confirmation and never bypass Android permissions.
 
 ## Author
 
+![YONGXIN TECHNOLOGY](docs/logo-yongxin-light.jpg)
+
+**YONGXIN TECHNOLOGY**
+
 Zhou Yongxin ([zhouyongxin7](https://github.com/zhouyongxin7))
