@@ -79,3 +79,7 @@ Gradle 8.9. Locally, run `gradle wrapper` once or use system Gradle directly.
 Sensitive actions (deleting important files, sending messages, payments,
 changing important system settings) always require explicit user
 confirmation and never bypass Android permissions.
+
+## Author
+
+Zhou Yongxin ([zhouyongxin7](https://github.com/zhouyongxin7))

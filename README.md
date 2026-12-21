@@ -64,3 +64,7 @@ Android 移动端 AI 智能中枢：多 AI 模型集成、多智能体协作、�
 
 敏感操作（删除重要文件、发送信息、支付、修改重要系统配置）必须经用户二次确认，
 不绕过 Android 权限系统。
+
+## 作者
+
+周永鑫（[zhouyongxin7](https://github.com/zhouyongxin7)）
