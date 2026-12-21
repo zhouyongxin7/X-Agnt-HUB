@@ -67,7 +67,7 @@ Android 移动端 AI 智能中枢：多 AI 模型集成、多智能体协作、�
 
 ## 作者
 
-![永鑫科技](docs/logo-yongxin-light.jpg)
+![永鑫科技](docs/poster-yongxin.jpg)
 
 **永鑫科技（YONGXIN TECHNOLOGY）**
 

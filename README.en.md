@@ -82,7 +82,7 @@ confirmation and never bypass Android permissions.
 
 ## Author
 
-![YONGXIN TECHNOLOGY](docs/logo-yongxin-light.jpg)
+![YONGXIN TECHNOLOGY](docs/poster-yongxin.jpg)
 
 **YONGXIN TECHNOLOGY**
 
