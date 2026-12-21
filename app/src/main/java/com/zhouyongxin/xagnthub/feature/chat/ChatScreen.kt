@@ -1,0 +1,297 @@
+package com.zhouyongxin.xagnthub.feature.chat
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.zhouyongxin.xagnthub.core.ui.EmptyState
+import com.zhouyongxin.xagnthub.core.ui.PageHeader
+import com.zhouyongxin.xagnthub.data.db.AgentEntity
+import com.zhouyongxin.xagnthub.data.db.ConversationEntity
+import com.zhouyongxin.xagnthub.data.db.MessageEntity
+import com.zhouyongxin.xagnthub.data.db.ModelConfigEntity
+
+@Composable
+fun ChatScreen(
+    models: List<ModelConfigEntity>,
+    agents: List<AgentEntity>,
+    conversations: List<ConversationEntity>,
+    selectedConversationId: Long?,
+    messages: List<MessageEntity>,
+    streamingText: String?,
+    isSending: Boolean,
+    onSelectConversation: (Long?) -> Unit,
+    onNewConversation: (modelId: Long, agentId: Long) -> Unit,
+    onDeleteConversation: (ConversationEntity) -> Unit,
+    onSend: (ConversationEntity, ModelConfigEntity, AgentEntity?, String) -> Unit,
+    onStop: () -> Unit,
+    onGoModels: () -> Unit
+) {
+    val usableModels = models.filter { it.enabled && (it.hasKey || it.provider == "ollama") }
+    var selectedModelId by remember(usableModels) {
+        mutableStateOf(usableModels.firstOrNull()?.id ?: 0L)
+    }
+    var selectedAgentId by remember { mutableStateOf(0L) }
+    var input by remember { mutableStateOf("") }
+    val conversation = conversations.firstOrNull { it.id == selectedConversationId }
+    val model = usableModels.firstOrNull { it.id == selectedModelId }
+        ?: usableModels.firstOrNull()
+    val agent = agents.firstOrNull { it.id == selectedAgentId && it.enabled }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(messages.size, streamingText) {
+        val count = messages.size + if (streamingText != null) 1 else 0
+        if (count > 0) listState.animateScrollToItem(count - 1)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
+    ) {
+        PageHeader("AI 对话", "多模型切换 · 流式回答 · 历史保存在本机")
+
+        if (usableModels.isEmpty()) {
+            EmptyState(
+                "还没有可用的模型",
+                "先到个人中心启用一个模型并填入 API Key（Ollama 无需 Key），再回来对话。"
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onGoModels, modifier = Modifier.fillMaxWidth()) {
+                Text("去配置模型")
+            }
+            return@Column
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            usableModels.forEach { item ->
+                FilterChip(
+                    selected = model?.id == item.id,
+                    onClick = { selectedModelId = item.id },
+                    label = { Text(item.name) }
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = selectedAgentId == 0L,
+                onClick = { selectedAgentId = 0L },
+                label = { Text("直接对话") }
+            )
+            agents.filter { it.enabled }.forEach { item ->
+                FilterChip(
+                    selected = selectedAgentId == item.id,
+                    onClick = { selectedAgentId = item.id },
+                    label = { Text(item.name) }
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "对话历史",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = {
+                onNewConversation(model?.id ?: 0L, selectedAgentId)
+            }) {
+                Icon(Icons.Filled.Add, contentDescription = "新建对话")
+            }
+        }
+        if (conversations.isEmpty()) {
+            Text(
+                "暂无对话，点右上角加号新建，或直接在下方输入发送。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                conversations.forEach { item ->
+                    FilterChip(
+                        selected = item.id == selectedConversationId,
+                        onClick = { onSelectConversation(item.id) },
+                        label = { Text(item.title) }
+                    )
+                }
+            }
+        }
+        if (conversation != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                IconButton(onClick = { onDeleteConversation(conversation) }) {
+                    Icon(Icons.Filled.Delete, contentDescription = "删除当前对话")
+                }
+            }
+        }
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (conversation == null && messages.isEmpty()) {
+                item {
+                    EmptyState("开始一次新对话", "选择模型和 Agent，在下方输入你的问题。")
+                }
+            }
+            items(messages, key = { it.id }) { message ->
+                MessageBubble(message.role, message.content)
+            }
+            if (streamingText != null) {
+                item {
+                    MessageBubble(
+                        "assistant",
+                        streamingText.ifEmpty { "正在思考…" }
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("问任何 AI…") },
+                shape = RoundedCornerShape(24.dp),
+                maxLines = 4
+            )
+            Spacer(Modifier.width(8.dp))
+            if (isSending) {
+                IconButton(onClick = onStop) {
+                    Icon(Icons.Filled.Stop, contentDescription = "停止生成")
+                }
+            } else {
+                IconButton(
+                    onClick = {
+                        val text = input
+                        val currentModel = model ?: return@IconButton
+                        if (conversation == null) {
+                            onNewConversation(currentModel.id, selectedAgentId)
+                            // Conversation is created asynchronously; ask user to tap send again.
+                            input = text
+                        } else {
+                            input = ""
+                            onSend(conversation, currentModel, agent, text)
+                        }
+                    },
+                    enabled = input.isNotBlank()
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "发送")
+                }
+            }
+        }
+        if (conversation == null && input.isNotBlank()) {
+            Text(
+                "首次发送前会先创建对话，创建后再点一次发送。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MessageBubble(role: String, content: String) {
+    val isUser = role == "user"
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.86f)
+                .clip(
+                    RoundedCornerShape(
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = if (isUser) 20.dp else 6.dp,
+                        bottomEnd = if (isUser) 6.dp else 20.dp
+                    )
+                )
+                .background(
+                    if (isUser) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surface
+                )
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            if (!isUser) {
+                Text(
+                    text = "AI",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(3.dp))
+            }
+            Text(
+                text = content,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (isUser) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
