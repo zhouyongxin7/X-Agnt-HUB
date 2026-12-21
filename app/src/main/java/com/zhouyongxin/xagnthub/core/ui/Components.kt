@@ -36,33 +36,38 @@ import com.zhouyongxin.xagnthub.core.theme.Silver
 import com.zhouyongxin.xagnthub.core.theme.StatusGreen
 import com.zhouyongxin.xagnthub.core.theme.StatusOrange
 
+/**
+ * Liquid-glass card used on every page: translucent gradient, bright rim,
+ * soft shadow — the same material as the tab bar lens.
+ */
 @Composable
 fun HubCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-    if (onClick != null) {
-        Card(
-            onClick = onClick,
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            border = border,
-            colors = colors,
-            elevation = elevation
-        ) { content() }
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val shape = RoundedCornerShape(28.dp)
+    val glass = if (dark) {
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f))
+        )
     } else {
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            border = border,
-            colors = colors,
-            elevation = elevation
-        ) { content() }
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.55f))
+        )
     }
+    val rim = if (dark) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.95f)
+    var m = modifier
+        .fillMaxWidth()
+        .androidx.compose.ui.draw.shadow(14.dp, shape, clip = false)
+        .clip(shape)
+        .background(glass)
+        .androidx.compose.foundation.border(1.dp, rim, shape)
+    if (onClick != null) {
+        m = m.androidx.compose.foundation.clickable { onClick() }
+    }
+    Box(modifier = m) { content() }
 }
 
 @Composable

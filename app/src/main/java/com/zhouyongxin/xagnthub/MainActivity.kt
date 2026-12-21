@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -126,7 +127,47 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
         viewModel.clearNotice()
     }
 
+    val darkBg = isSystemInDarkTheme()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    if (darkBg) listOf(Color(0xFF1A1A22), Color(0xFF0D0D12), Color(0xFF12141C))
+                    else listOf(Color(0xFFF4F2EC), Color(0xFFFAFAF8), Color(0xFFEEF1F6))
+                )
+            )
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .size(280.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(
+                            Color(0xFF7FB2FF).copy(alpha = if (darkBg) 0.20f else 0.28f),
+                            Color.Transparent
+                        )
+                    ),
+                    CircleShape
+                )
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .size(320.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(
+                            Color(0xFFFFC7A8).copy(alpha = if (darkBg) 0.14f else 0.30f),
+                            Color.Transparent
+                        )
+                    ),
+                    CircleShape
+                )
+        )
     Scaffold(
+        containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             LiquidGlassTabBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
@@ -187,6 +228,7 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
                 )
             }
         }
+    }
     }
 }
 
