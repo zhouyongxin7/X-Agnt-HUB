@@ -14,6 +14,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -176,8 +180,8 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
 }
 
 /**
- * Floating liquid-glass tab bar: translucent layered glass with a bright rim,
- * soft shadow and a springy selected capsule, in the spirit of Apple Liquid Glass.
+ * Floating liquid-glass tab bar, Apple style: one glass capsule that flows
+ * like water between tabs — springy slide with a liquid stretch while moving.
  */
 @Composable
 private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
@@ -192,67 +196,102 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
         )
     }
     val rim = if (dark) Color.White.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.9f)
-    val capsule = if (dark) Color.White.copy(alpha = 0.20f) else Color.Black.copy(alpha = 0.08f)
+    val capsuleBrush = if (dark) {
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.16f))
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.55f))
+        )
+    }
     val shape = RoundedCornerShape(34.dp)
+    // Fractional tab position; the capsule flows toward the selected tab.
+    val position by animateFloatAsState(
+        targetValue = selectedTab.toFloat(),
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 190f),
+        label = "liquidPosition"
+    )
+    val stretch = 1f + minOf(kotlin.math.abs(selectedTab - position) * 0.45f, 0.65f)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 18.dp, vertical = 10.dp)
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(18.dp, shape, clip = false)
                 .clip(shape)
                 .background(glassBrush)
                 .border(1.dp, rim, shape)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 8.dp, vertical = 8.dp)
         ) {
-            tabs.forEachIndexed { index, tab ->
-                val selected = selectedTab == index
-                val capsuleColor by animateColorAsState(
-                    if (selected) capsule else Color.Transparent,
-                    label = "capsule"
-                )
-                val scale by animateFloatAsState(
-                    if (selected) 1.08f else 1f,
-                    animationSpec = spring(dampingRatio = 0.55f, stiffness = 320f),
-                    label = "tabScale"
-                )
-                val tint = if (selected) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(capsuleColor)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onSelect(index) }
-                        .padding(vertical = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        tab.icon,
-                        contentDescription = tab.label,
-                        tint = tint,
-                        modifier = Modifier.size(23.dp).scale(scale)
+            val itemWidth = maxWidth / tabs.size
+            // The liquid capsule, sliding under the icons.
+            Box(
+                modifier = Modifier
+                    .offset(x = itemWidth * position)
+                    .width(itemWidth)
+                    .height(52.dp)
+                    .graphicsLayer {
+                        scaleX = stretch
+                        scaleY = 2f - stretch.coerceAtMost(1.25f)
+                    }
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(capsuleBrush)
+                    .border(
+                        1.dp,
+                        if (dark) Color.White.copy(alpha = 0.45f)
+                        else Color.White.copy(alpha = 0.95f),
+                        RoundedCornerShape(26.dp)
                     )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        tab.label,
-                        color = tint,
-                        fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    val selected = selectedTab == index
+                    val scale by animateFloatAsState(
+                        if (selected) 1.1f else 1f,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = 300f),
+                        label = "tabScale"
                     )
+                    val tint = if (selected) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { onSelect(index) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            tab.icon,
+                            contentDescription = tab.label,
+                            tint = tint,
+                            modifier = Modifier.size(23.dp).scale(scale)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            tab.label,
+                            color = tint,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold
+                            else FontWeight.Normal,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
