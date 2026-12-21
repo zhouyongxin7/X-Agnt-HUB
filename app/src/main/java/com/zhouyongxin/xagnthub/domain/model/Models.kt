@@ -22,7 +22,7 @@ object ProviderPresets {
         ),
         ProviderPreset(
             "gemini", "Gemini",
-            "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash",
+            "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash",
             note = "经 OpenAI 兼容接口接入"
         ),
         ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash"),

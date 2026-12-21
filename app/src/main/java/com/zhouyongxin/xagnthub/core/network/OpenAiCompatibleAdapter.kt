@@ -65,7 +65,10 @@ class OpenAiCompatibleAdapter(
                         response.code == 401 || response.code == 403 ->
                             AdapterResult.Error("API Key 无效或无权限（HTTP ${response.code}）")
                         response.code == 404 ->
-                            AdapterResult.Error("接口地址不存在（HTTP 404），请检查 Base URL")
+                            AdapterResult.Error(
+                                "接口或模型不存在（HTTP 404），请检查 Base URL 与模型 ID " +
+                                    response.body?.string().orEmpty().take(200)
+                            )
                         else ->
                             AdapterResult.Error("连接失败（HTTP ${response.code}）")
                     }
