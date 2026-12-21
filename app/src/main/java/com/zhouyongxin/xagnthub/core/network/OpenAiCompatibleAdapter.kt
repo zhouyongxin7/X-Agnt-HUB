@@ -30,7 +30,7 @@ class OpenAiCompatibleAdapter(
 
     private fun Request.Builder.authorize(endpoint: ModelEndpoint): Request.Builder {
         if (endpoint.apiKey.isNotBlank()) {
-            header("Authorization", "Bearer ${endpoint.apiKey}")
+            header("Authorization", "Bearer ${endpoint.apiKey.trim()}")
         }
         return this
     }
@@ -40,10 +40,22 @@ class OpenAiCompatibleAdapter(
             if (endpoint.baseUrl.isBlank()) {
                 return@withContext AdapterResult.Error("Base URL 为空，请先填写接口地址")
             }
+            // Some providers (e.g. Zhipu) have no GET /models endpoint, so test
+            // with a minimal real chat completion instead: validates key + model.
+            val payload = JSONObject()
+                .put("model", endpoint.modelId)
+                .put(
+                    "messages",
+                    JSONArray().put(
+                        JSONObject().put("role", "user").put("content", "hi")
+                    )
+                )
+                .put("max_tokens", 1)
+                .put("stream", false)
             val request = Request.Builder()
-                .url(normalizeBase(endpoint.baseUrl) + "/models")
+                .url(normalizeBase(endpoint.baseUrl) + "/chat/completions")
                 .authorize(endpoint)
-                .get()
+                .post(payload.toString().toRequestBody("application/json".toMediaType()))
                 .build()
             try {
                 client.newCall(request).execute().use { response ->

@@ -25,7 +25,7 @@ object ProviderPresets {
             "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash",
             note = "经 OpenAI 兼容接口接入"
         ),
-        ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"),
+        ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash"),
         ProviderPreset(
             "qwen", "通义千问",
             "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"
