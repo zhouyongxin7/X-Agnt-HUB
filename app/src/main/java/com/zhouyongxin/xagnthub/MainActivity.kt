@@ -142,7 +142,11 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            LiquidGlassTabBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
+            val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime
+                .getBottom(androidx.compose.ui.platform.LocalDensity.current)
+            if (imeBottom == 0) {
+                LiquidGlassTabBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
+            }
         }
     ) { padding ->
         Box(
