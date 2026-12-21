@@ -72,7 +72,23 @@ fun HubCard(
     if (onClick != null) {
         m = m.clickable { onClick() }
     }
-    Box(modifier = m) { content() }
+    Box(modifier = m) {
+        content()
+        // Caustic specular band along the top edge, like light through glass.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(26.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (dark) 0.20f else 0.55f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+    }
 }
 
 @Composable

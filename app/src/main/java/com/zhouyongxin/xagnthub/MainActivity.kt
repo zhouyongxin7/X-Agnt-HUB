@@ -245,7 +245,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
         if (!dragging) {
             positionAnim.animateTo(
                 selectedTab.toFloat(),
-                spring(dampingRatio = 0.72f, stiffness = 190f)
+                spring(dampingRatio = 0.42f, stiffness = 190f)
             )
         }
     }
@@ -256,7 +256,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
     )
     val lensScaleY by animateFloatAsState(
         if (dragging) 1.28f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 260f),
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 260f),
         label = "lensGrow"
     )
     Box(
@@ -312,7 +312,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                             scope.launch {
                                 positionAnim.animateTo(
                                     selectedTab.toFloat(),
-                                    spring(dampingRatio = 0.72f, stiffness = 220f)
+                                    spring(dampingRatio = 0.42f, stiffness = 220f)
                                 )
                             }
                         }
