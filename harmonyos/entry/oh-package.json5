@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "26.12.22",
+  "description": "X Agnt HUB entry module.",
+  "main": "",
+  "author": "Zhou Yongxin (YONGXIN TECHNOLOGY)",
+  "license": "",
+  "dependencies": {}
+}
