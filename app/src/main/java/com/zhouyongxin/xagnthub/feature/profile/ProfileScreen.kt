@@ -87,7 +87,19 @@ fun ProfileScreen(
         if (models.isEmpty()) {
             item { EmptyState("暂无模型", "点右上角加号添加自定义兼容 API。") }
         }
-        items(models, key = { it.id }) { model ->
+        val tierOrder = listOf(
+            "free" to "免费",
+            "freemium" to "有免费额度",
+            "paid" to "付费"
+        )
+        tierOrder.forEach { (tier, tierLabel) ->
+            val tierModels = models.filter {
+                (ProviderPresets.byProvider(it.provider)?.tier ?: "paid") == tier
+            }
+            if (tierModels.isNotEmpty()) {
+                item(key = "tier-$tier") { SectionTitle(tierLabel) }
+            }
+            items(tierModels, key = { it.id }) { model ->
             val preset = ProviderPresets.byProvider(model.provider)
             val presetNote = preset?.note.orEmpty()
             val uriHandler = LocalUriHandler.current
@@ -101,7 +113,33 @@ fun ProfileScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(model.name, style = MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(model.name, style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.width(8.dp))
+                                val tierText = when (preset?.tier) {
+                                    "free" -> "免费"
+                                    "freemium" -> "免费额度"
+                                    else -> "付费"
+                                }
+                                val tierColor = when (preset?.tier) {
+                                    "free" -> Color(0xFF248A3D)
+                                    "freemium" -> Color(0xFFB25000)
+                                    else -> Color(0xFF6E6E73)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(tierColor.copy(alpha = 0.14f))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        tierText,
+                                        color = tierColor,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                             Text(
                                 text = model.modelId.ifBlank { "未填写模型 ID" },
                                 style = MaterialTheme.typography.bodySmall,
@@ -153,6 +191,7 @@ fun ProfileScreen(
                         ) { Text("测试连接") }
                     }
                 }
+            }
             }
         }
 
