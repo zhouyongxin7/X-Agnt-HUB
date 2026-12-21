@@ -158,35 +158,50 @@ fun StatBlock(value: String, label: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Real vendor logo: loads the vendor site's official favicon at runtime,
- * falling back to the brand-coloured initial tile while loading / offline.
+ * Real vendor logo bundled in the app (official site icon), falling back
+ * to the brand-coloured initial tile for custom providers.
  */
 @Composable
-fun ProviderLogo(mark: String, brandColor: Long, logoDomain: String, size: Int = 44) {
-    val bitmap by produceState<android.graphics.Bitmap?>(null, logoDomain) {
-        value = if (logoDomain.isBlank()) null else withContext(Dispatchers.IO) {
-            runCatching {
-                val url = java.net.URL(
-                    "https://www.google.com/s2/favicons?domain=$logoDomain&sz=128"
-                )
-                url.openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
-            }.getOrNull()
-        }
+fun ProviderLogo(provider: String, mark: String, brandColor: Long, size: Int = 44) {
+    val resId = when (provider) {
+        "openai" -> com.zhouyongxin.xagnthub.R.drawable.logo_openai
+        "claude" -> com.zhouyongxin.xagnthub.R.drawable.logo_claude
+        "gemini" -> com.zhouyongxin.xagnthub.R.drawable.logo_gemini
+        "deepseek" -> com.zhouyongxin.xagnthub.R.drawable.logo_deepseek
+        "qwen" -> com.zhouyongxin.xagnthub.R.drawable.logo_qwen
+        "zhipu" -> com.zhouyongxin.xagnthub.R.drawable.logo_zhipu
+        "kimi" -> com.zhouyongxin.xagnthub.R.drawable.logo_kimi
+        "doubao" -> com.zhouyongxin.xagnthub.R.drawable.logo_doubao
+        "ernie" -> com.zhouyongxin.xagnthub.R.drawable.logo_ernie
+        "hunyuan" -> com.zhouyongxin.xagnthub.R.drawable.logo_hunyuan
+        "minimax" -> com.zhouyongxin.xagnthub.R.drawable.logo_minimax
+        "stepfun" -> com.zhouyongxin.xagnthub.R.drawable.logo_stepfun
+        "yi" -> com.zhouyongxin.xagnthub.R.drawable.logo_yi
+        "spark" -> com.zhouyongxin.xagnthub.R.drawable.logo_spark
+        "grok" -> com.zhouyongxin.xagnthub.R.drawable.logo_grok
+        "mistral" -> com.zhouyongxin.xagnthub.R.drawable.logo_mistral
+        "cohere" -> com.zhouyongxin.xagnthub.R.drawable.logo_cohere
+        "perplexity" -> com.zhouyongxin.xagnthub.R.drawable.logo_perplexity
+        "openrouter" -> com.zhouyongxin.xagnthub.R.drawable.logo_openrouter
+        "siliconflow" -> com.zhouyongxin.xagnthub.R.drawable.logo_siliconflow
+        "groq" -> com.zhouyongxin.xagnthub.R.drawable.logo_groq
+        "together" -> com.zhouyongxin.xagnthub.R.drawable.logo_together
+        "ollama" -> com.zhouyongxin.xagnthub.R.drawable.logo_ollama
+        else -> 0
     }
     Box(
         modifier = Modifier
             .size(size.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (bitmap != null) Color.White else Color(brandColor)),
+            .background(if (resId != 0) Color.White else Color(brandColor)),
         contentAlignment = Alignment.Center
     ) {
-        val bmp = bitmap
-        if (bmp != null) {
+        if (resId != 0) {
             Image(
-                bitmap = bmp.asImageBitmap(),
+                painter = androidx.compose.ui.res.painterResource(resId),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.size((size - 10).dp)
+                modifier = Modifier.size((size - 12).dp)
             )
         } else {
             Text(

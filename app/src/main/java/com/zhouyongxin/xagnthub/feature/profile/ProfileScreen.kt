@@ -107,14 +107,20 @@ fun ProfileScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProviderLogo(
+                            provider = model.provider,
                             mark = preset?.mark ?: "AI",
-                            brandColor = preset?.brandColor ?: 0xFF6E6E73,
-                            logoDomain = preset?.logoDomain.orEmpty()
+                            brandColor = preset?.brandColor ?: 0xFF6E6E73
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(model.name, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    model.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
                                 Spacer(Modifier.width(8.dp))
                                 val tierText = when (preset?.tier) {
                                     "free" -> "免费"
@@ -136,14 +142,18 @@ fun ProfileScreen(
                                         tierText,
                                         color = tierColor,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
                             Text(
                                 text = model.modelId.ifBlank { "未填写模型 ID" },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                         Switch(

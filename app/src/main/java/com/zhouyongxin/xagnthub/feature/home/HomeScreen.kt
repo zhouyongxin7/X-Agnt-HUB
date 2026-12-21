@@ -54,27 +54,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.drawable.logo_yx),
-                    contentDescription = "永鑫科技",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(44.dp)
-                )
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(
-                        "X Agnt HUB",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "集成 AI 智能控制 · 所有数据保存在本机",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            PageHeader("X Agnt HUB", "集成 AI 智能控制 · 所有数据保存在本机")
         }
         item {
             HubCard {
