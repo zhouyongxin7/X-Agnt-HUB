@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -116,7 +117,8 @@ fun ProfileScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     model.name,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
@@ -158,7 +160,15 @@ fun ProfileScreen(
                         }
                         Switch(
                             checked = model.enabled,
-                            onCheckedChange = { onSetModelEnabled(model, it) }
+                            onCheckedChange = { onSetModelEnabled(model, it) },
+                            modifier = Modifier.scale(1.25f),
+                            colors = androidx.compose.material3.SwitchDefaults.colors(
+                                checkedTrackColor = Color(0xFF30D158),
+                                checkedThumbColor = Color.White,
+                                uncheckedTrackColor = Color(0xFF48484A),
+                                uncheckedThumbColor = Color.White,
+                                uncheckedBorderColor = Color.Transparent
+                            )
                         )
                         IconButton(onClick = { editing = model }) {
                             Icon(Icons.Filled.Edit, contentDescription = "编辑模型")
