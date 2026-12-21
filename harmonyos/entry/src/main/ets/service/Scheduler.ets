@@ -32,7 +32,6 @@ export class Scheduler {
       workId: Scheduler.workIdOf(task),
       bundleName: BUNDLE_NAME,
       abilityName: ABILITY_NAME,
-      triggerType: workScheduler.TriggerType.TRIGGER_TYPE_NETWORK,
       networkType: workScheduler.NetworkType.NETWORK_TYPE_ANY,
       isRepeat: true,
       repeatCycleTime: task.intervalHours * 60 * 60 * 1000,
@@ -50,7 +49,12 @@ export class Scheduler {
 
   static async cancelTask(task: AutomationTask): Promise<void> {
     try {
-      workScheduler.stopWork(Scheduler.workIdOf(task), false);
+      const info: workScheduler.WorkInfo = {
+        workId: Scheduler.workIdOf(task),
+        bundleName: BUNDLE_NAME,
+        abilityName: ABILITY_NAME
+      };
+      workScheduler.stopWork(info, false);
     } catch (err) {
       // Not scheduled (or already stopped): nothing to do.
       hilog.info(0x0000, TAG, 'stopWork noop for task %{public}d', task.id);

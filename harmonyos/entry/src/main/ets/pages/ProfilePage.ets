@@ -207,7 +207,7 @@ export struct ProfilePage {
         StatusDot({
           connected: model.lastTestOk === 1,
           configured: model.encryptedKey.length > 0 || model.provider === 'ollama',
-          enabled: model.enabled
+          isOn: model.enabled
         })
         Text((model.encryptedKey.length > 0 ? 'API Key 已加密保存' : '未填写 API Key') +
           ' · 已调用 ' + model.callCount.toString() + ' 次' +

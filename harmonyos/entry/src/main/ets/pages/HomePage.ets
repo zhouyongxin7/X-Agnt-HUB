@@ -85,7 +85,7 @@ export struct HomePage {
               StatusDot({
                 connected: model.lastTestOk === 1,
                 configured: model.encryptedKey.length > 0 || model.provider === 'ollama',
-                enabled: model.enabled
+                isOn: model.enabled
               })
             }
             .width('100%')

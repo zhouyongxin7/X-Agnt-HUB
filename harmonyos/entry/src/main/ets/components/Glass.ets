@@ -95,13 +95,13 @@ export struct GlassChip {
 export struct StatusDot {
   connected: boolean = false;
   configured: boolean = false;
-  enabled: boolean = false;
+  isOn: boolean = false;
 
   private label(): string {
     if (this.connected) {
       return '已连接';
     }
-    if (!this.enabled) {
+    if (!this.isOn) {
       return '未启用';
     }
     return this.configured ? '已配置 · 未验证' : '未连接';
@@ -111,7 +111,7 @@ export struct StatusDot {
     if (this.connected) {
       return Glass.GREEN;
     }
-    if (this.enabled && this.configured) {
+    if (this.isOn && this.configured) {
       return Glass.ORANGE;
     }
     return Glass.TEXT_SECONDARY;
