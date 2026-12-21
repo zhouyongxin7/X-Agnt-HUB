@@ -1,0 +1,32 @@
+name: Build HarmonyOS HAP
+on:
+  push:
+    branches: [main]
+    paths: ["harmonyos/**", ".github/workflows/harmony.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/dalongzhuazi/harmonyos-ci:api23
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned HAP
+        working-directory: harmonyos
+        run: |
+          ohpm install --all || true
+          hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
+      - name: Rename HAP
+        run: |
+          find harmonyos -name "*.hap" -print
+          cp harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap XAgntHUB-26.12.22-harmonyos-unsigned.hap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XAgntHUB-harmonyos
+          path: XAgntHUB-26.12.22-harmonyos-unsigned.hap
+      - name: Publish to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: V26.12.22
+          files: XAgntHUB-26.12.22-harmonyos-unsigned.hap
