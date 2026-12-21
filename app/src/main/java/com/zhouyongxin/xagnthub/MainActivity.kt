@@ -318,7 +318,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                         }
                     )
                 }
-                .shadow(18.dp, shape, clip = false)
+                .shadow(6.dp, shape, clip = false)
                 .clip(shape)
                 .background(glassBrush)
                 .border(1.dp, rim, shape)
