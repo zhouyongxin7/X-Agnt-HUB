@@ -6,6 +6,7 @@ import com.zhouyongxin.xagnthub.core.network.ModelEndpoint
 import com.zhouyongxin.xagnthub.core.security.KeystoreCrypto
 import com.zhouyongxin.xagnthub.data.db.AgentEntity
 import com.zhouyongxin.xagnthub.data.db.AppDatabase
+import com.zhouyongxin.xagnthub.data.db.AutomationLogEntity
 import com.zhouyongxin.xagnthub.data.db.AutomationTaskEntity
 import com.zhouyongxin.xagnthub.data.db.ConversationEntity
 import com.zhouyongxin.xagnthub.data.db.MessageEntity
@@ -14,6 +15,7 @@ import com.zhouyongxin.xagnthub.domain.model.ChatTurn
 import com.zhouyongxin.xagnthub.domain.model.DepartmentSeeds
 import com.zhouyongxin.xagnthub.domain.model.ProviderPresets
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 
 class HubRepository(
     private val db: AppDatabase,
@@ -23,6 +25,7 @@ class HubRepository(
     val conversations: Flow<List<ConversationEntity>> = db.conversationDao().observeAll()
     val agents: Flow<List<AgentEntity>> = db.agentDao().observeAll()
     val automationTasks: Flow<List<AutomationTaskEntity>> = db.automationDao().observeAll()
+    val automationLogs: Flow<List<AutomationLogEntity>> = db.automationDao().observeLogs()
     val messageCount: Flow<Int> = db.messageDao().observeCount()
 
     fun messagesOf(conversationId: Long): Flow<List<MessageEntity>> =
@@ -195,6 +198,7 @@ class HubRepository(
 
     suspend fun historyTurns(conversationId: Long, limit: Int = 20): List<ChatTurn> =
         db.messageDao().listFor(conversationId)
+            .filter { it.role == "user" || it.role == "assistant" }
             .takeLast(limit)
             .map { ChatTurn(it.role, it.content) }
 
@@ -215,11 +219,111 @@ class HubRepository(
 
     suspend fun deleteAgent(agent: AgentEntity) = db.agentDao().delete(agent)
 
-    suspend fun saveAutomationTask(task: AutomationTaskEntity) {
+    suspend fun saveAutomationTask(task: AutomationTaskEntity): Long =
         if (task.id == 0L) db.automationDao().insert(task)
-        else db.automationDao().update(task)
+        else {
+            db.automationDao().update(task)
+            task.id
+        }
+
+    suspend fun deleteAutomationTask(task: AutomationTaskEntity) {
+        db.automationDao().deleteLogsOf(task.id)
+        db.automationDao().delete(task)
     }
 
-    suspend fun deleteAutomationTask(task: AutomationTaskEntity) =
-        db.automationDao().delete(task)
+    suspend fun automationTaskById(id: Long): AutomationTaskEntity? =
+        db.automationDao().getById(id)
+
+    suspend fun enabledAgents(): List<AgentEntity> = db.agentDao().getEnabled()
+
+    /** A model is usable when enabled and (has a key or is local Ollama). */
+    fun isUsable(config: ModelConfigEntity): Boolean =
+        config.enabled && (config.hasKey || config.provider == "ollama")
+
+    suspend fun usableModel(preferredId: Long): ModelConfigEntity? {
+        val all = db.modelConfigDao().getAll()
+        return all.firstOrNull { it.id == preferredId && isUsable(it) }
+            ?: all.firstOrNull { isUsable(it) }
+    }
+
+    /**
+     * One full (non-UI) model call: collects the stream and returns the text.
+     * Throws AdapterException on failure. Used by the controller, agents and
+     * automation so every stage makes real API calls.
+     */
+    suspend fun completeChat(config: ModelConfigEntity, turns: List<ChatTurn>): String {
+        val builder = StringBuilder()
+        adapter.streamChat(endpointOf(config), turns).collect { builder.append(it) }
+        val text = builder.toString()
+        if (text.isBlank()) {
+            throw com.zhouyongxin.xagnthub.core.network.AdapterException(
+                "模型「${config.name}」未返回内容"
+            )
+        }
+        recordCall(config.id)
+        return text
+    }
+
+    /**
+     * Execute one automation task for real: call its model with the task
+     * content, persist a run log and the last result. Returns the log status.
+     */
+    suspend fun runAutomationTask(task: AutomationTaskEntity, triggerSource: String): String {
+        val startedAt = System.currentTimeMillis()
+        val logId = db.automationDao().insertLog(
+            AutomationLogEntity(
+                taskId = task.id,
+                startedAt = startedAt,
+                status = "运行中",
+                triggerSource = triggerSource
+            )
+        )
+        val config = usableModel(task.modelConfigId)
+        val (status, output) = if (config == null) {
+            "失败" to "没有可用的模型：请先在个人中心启用一个模型并填入 API Key。"
+        } else {
+            try {
+                val prompt = buildString {
+                    append("请执行以下自动化任务，并直接给出完成结果：\n")
+                    append("任务：").append(task.title).append("\n")
+                    if (task.description.isNotBlank()) {
+                        append("要求：").append(task.description)
+                    }
+                }
+                val text = completeChat(
+                    config,
+                    listOf(
+                        ChatTurn("system", "你是 X Agnt HUB 自动化执行引擎，只输出任务结果。"),
+                        ChatTurn("user", prompt)
+                    )
+                )
+                "成功" to text
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                "失败" to (e.message ?: "执行失败")
+            }
+        }
+        val finishedAt = System.currentTimeMillis()
+        db.automationDao().updateLog(
+            AutomationLogEntity(
+                id = logId,
+                taskId = task.id,
+                startedAt = startedAt,
+                finishedAt = finishedAt,
+                status = status,
+                triggerSource = triggerSource,
+                output = output
+            )
+        )
+        // Re-read so concurrent edits are not clobbered.
+        val latest = db.automationDao().getById(task.id) ?: task
+        db.automationDao().update(
+            latest.copy(
+                lastRunAt = finishedAt,
+                lastStatus = status,
+                lastResult = output
+            )
+        )
+        return status
+    }
 }

@@ -59,7 +59,7 @@ fun AgentsScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    PageHeader("Agent 管理", "总控 + 专业部门 · V1.0 可建队与指定对话")
+                    PageHeader("Agent 管理", "总控 + 专业部门 · 角色与权限配置")
                 }
                 IconButton(onClick = { creating = true }) {
                     Icon(Icons.Filled.Add, contentDescription = "新建 Agent")
@@ -68,8 +68,8 @@ fun AgentsScreen(
         }
         item {
             Text(
-                "说明：V1.0 已实现 Agent 创建、编辑、选模型与系统提示词，并可在 AI 对话中指定 Agent 对话；" +
-                    "总控自动拆任务、多 Agent 协作调度将在 V1.2 上线，这里不模拟未实现功能。",
+                "已启用的 Agent 会参与 AI 对话页的「总控协作」：总控拆任务后按角色分配，" +
+                    "各 Agent 用绑定模型（未绑定则跟随对话选择）真实执行。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -102,9 +102,15 @@ fun AgentsScreen(
                             Icon(Icons.Filled.Delete, contentDescription = "删除 Agent")
                         }
                     }
-                    val modelName = models.firstOrNull { it.id == agent.modelConfigId }?.name
+                    val boundModel = models.firstOrNull { it.id == agent.modelConfigId }
+                    val boundUsable = boundModel != null && boundModel.enabled &&
+                        (boundModel.hasKey || boundModel.provider == "ollama")
                     Text(
-                        text = "绑定模型：${modelName ?: "跟随对话页选择"}",
+                        text = "绑定模型：" + when {
+                            boundModel == null -> "跟随对话页选择"
+                            boundUsable -> boundModel.name
+                            else -> "${boundModel.name}（未启用或未填 Key，协作时改用总控模型）"
+                        } + " · 权限：${agent.permissions}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -151,6 +157,7 @@ private fun AgentEditorDialog(
     var role by remember(initial.id) { mutableStateOf(initial.role) }
     var prompt by remember(initial.id) { mutableStateOf(initial.systemPrompt) }
     var modelId by remember(initial.id) { mutableStateOf(initial.modelConfigId) }
+    var permissions by remember(initial.id) { mutableStateOf(initial.permissions) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -192,6 +199,21 @@ private fun AgentEditorDialog(
                         )
                     }
                 }
+                Text("权限范围", style = MaterialTheme.typography.labelMedium)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("仅对话", "可执行自动化", "敏感操作需确认").forEach { option ->
+                        FilterChip(
+                            selected = permissions == option,
+                            onClick = { permissions = option },
+                            label = { Text(option) }
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -202,7 +224,8 @@ private fun AgentEditorDialog(
                             name = name.trim(),
                             role = role.trim(),
                             systemPrompt = prompt.trim(),
-                            modelConfigId = modelId
+                            modelConfigId = modelId,
+                            permissions = permissions
                         )
                     )
                 },

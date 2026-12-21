@@ -75,6 +75,12 @@ interface AgentDao {
     @Query("SELECT COUNT(*) FROM agents")
     suspend fun count(): Int
 
+    @Query("SELECT * FROM agents WHERE id = :id")
+    suspend fun getById(id: Long): AgentEntity?
+
+    @Query("SELECT * FROM agents WHERE enabled = 1 ORDER BY id ASC")
+    suspend fun getEnabled(): List<AgentEntity>
+
     @Insert
     suspend fun insert(agent: AgentEntity): Long
 
@@ -89,6 +95,21 @@ interface AgentDao {
 interface AutomationDao {
     @Query("SELECT * FROM automation_tasks ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<AutomationTaskEntity>>
+
+    @Query("SELECT * FROM automation_tasks WHERE id = :id")
+    suspend fun getById(id: Long): AutomationTaskEntity?
+
+    @Query("SELECT * FROM automation_logs ORDER BY startedAt DESC LIMIT 200")
+    fun observeLogs(): Flow<List<AutomationLogEntity>>
+
+    @Insert
+    suspend fun insertLog(log: AutomationLogEntity): Long
+
+    @Update
+    suspend fun updateLog(log: AutomationLogEntity)
+
+    @Query("DELETE FROM automation_logs WHERE taskId = :taskId")
+    suspend fun deleteLogsOf(taskId: Long)
 
     @Insert
     suspend fun insert(task: AutomationTaskEntity): Long

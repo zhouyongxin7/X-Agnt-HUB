@@ -64,6 +64,8 @@ fun ChatScreen(
     onDeleteConversation: (ConversationEntity) -> Unit,
     onSend: (ConversationEntity, ModelConfigEntity, AgentEntity?, String) -> Unit,
     onSendNew: (ModelConfigEntity, AgentEntity?, String) -> Unit,
+    onSendController: (ConversationEntity, ModelConfigEntity, String) -> Unit,
+    onSendControllerNew: (ModelConfigEntity, String) -> Unit,
     onStop: () -> Unit,
     onGoModels: () -> Unit
 ) {
@@ -90,7 +92,7 @@ fun ChatScreen(
             .imePadding()
             .padding(horizontal = 20.dp)
     ) {
-        PageHeader("AI 对话", "多模型切换 · 流式回答 · 历史保存在本机")
+        PageHeader("AI 对话", "多模型切换 · 总控协作 · 流式回答")
 
         if (usableModels.isEmpty()) {
             EmptyState(
@@ -125,6 +127,11 @@ fun ChatScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            FilterChip(
+                selected = selectedAgentId == -1L,
+                onClick = { selectedAgentId = -1L },
+                label = { Text("总控协作") }
+            )
             FilterChip(
                 selected = selectedAgentId == 0L,
                 onClick = { selectedAgentId = 0L },
@@ -215,8 +222,14 @@ fun ChatScreen(
             val currentModel = model
             if (text.isNotEmpty() && currentModel != null && !isSending) {
                 input = ""
-                if (conversation == null) onSendNew(currentModel, agent, text)
-                else onSend(conversation, currentModel, agent, text)
+                if (selectedAgentId == -1L) {
+                    if (conversation == null) onSendControllerNew(currentModel, text)
+                    else onSendController(conversation, currentModel, text)
+                } else if (conversation == null) {
+                    onSendNew(currentModel, agent, text)
+                } else {
+                    onSend(conversation, currentModel, agent, text)
+                }
             }
         }
         Row(
@@ -229,7 +242,7 @@ fun ChatScreen(
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("问任何 AI…") },
+                placeholder = { Text(if (selectedAgentId == -1L) "给总控派一个任务…" else "问任何 AI…") },
                 shape = RoundedCornerShape(28.dp),
                 maxLines = 4,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -294,7 +307,7 @@ private fun MessageBubble(role: String, content: String) {
         ) {
             if (!isUser) {
                 Text(
-                    text = "AI",
+                    text = if (role == "system") "总控协作" else "AI",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

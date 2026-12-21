@@ -63,7 +63,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = if (connected > 0) {
-                            "已有 $connected 个模型通过连接测试，可以开始对话。任务调度引擎将在 V1.2 上线。"
+                            "已有 $connected 个模型通过连接测试。可以直接对话，或在 AI 对话页选「总控协作」让总控拆任务给各 Agent 执行。"
                         } else {
                             "尚未连接任何模型。先到个人中心填入 API Key 并通过连接测试，总控才能工作。"
                         },

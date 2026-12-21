@@ -116,6 +116,8 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
     val conversations by viewModel.conversations.collectAsState()
     val agents by viewModel.agents.collectAsState()
     val automationTasks by viewModel.automationTasks.collectAsState()
+    val automationLogs by viewModel.automationLogs.collectAsState()
+    val runningTaskIds by viewModel.runningTaskIds.collectAsState()
     val messageCount by viewModel.messageCount.collectAsState()
     val selectedConversationId by viewModel.selectedConversationId.collectAsState()
     val messages by viewModel.messages.collectAsState()
@@ -182,6 +184,8 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
                     onDeleteConversation = viewModel::deleteConversation,
                     onSend = viewModel::sendMessage,
                     onSendNew = viewModel::sendInNewConversation,
+                    onSendController = viewModel::sendControllerMessage,
+                    onSendControllerNew = viewModel::sendControllerInNewConversation,
                     onStop = viewModel::stopSending,
                     onGoModels = { selectedTab = 4 }
                 )
@@ -193,9 +197,13 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
                 )
                 3 -> AutomationScreen(
                     tasks = automationTasks,
+                    logs = automationLogs,
+                    models = models,
+                    runningTaskIds = runningTaskIds,
                     onSave = viewModel::saveAutomationTask,
                     onDelete = viewModel::deleteAutomationTask,
-                    onSetEnabled = viewModel::setAutomationEnabled
+                    onSetEnabled = viewModel::setAutomationEnabled,
+                    onRunNow = viewModel::runAutomationNow
                 )
                 else -> ProfileScreen(
                     models = models,

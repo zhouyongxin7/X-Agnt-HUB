@@ -13,8 +13,8 @@ android {
         applicationId = "com.zhouyongxin.xagnthub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 261221
-        versionName = "26.12.21"
+        versionCode = 261222
+        versionName = "26.12.22"
     }
 
     signingConfigs {
@@ -66,6 +66,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
