@@ -31,6 +31,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -142,8 +145,7 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime
-                .getBottom(androidx.compose.ui.platform.LocalDensity.current)
+            val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
             if (imeBottom == 0) {
                 LiquidGlassTabBar(selectedTab = selectedTab, onSelect = { selectedTab = it })
             }
