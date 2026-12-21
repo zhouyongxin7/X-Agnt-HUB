@@ -6,7 +6,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -206,13 +216,34 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
         )
     }
     val shape = RoundedCornerShape(34.dp)
-    // Fractional tab position; the capsule flows toward the selected tab.
-    val position by animateFloatAsState(
-        targetValue = selectedTab.toFloat(),
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 190f),
-        label = "liquidPosition"
+    // iOS 26 behaviour: press and slide along the bar — the glass lens grows,
+    // follows the finger with a trailing spring, ticks haptically per tab,
+    // and settles on the nearest tab when released. Tap still switches.
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val positionAnim = remember { Animatable(selectedTab.toFloat()) }
+    var dragging by remember { mutableStateOf(false) }
+    var dragTarget by remember { mutableFloatStateOf(selectedTab.toFloat()) }
+    var barWidthPx by remember { mutableIntStateOf(1) }
+    var lastTickTab by remember { mutableIntStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (!dragging) {
+            positionAnim.animateTo(
+                selectedTab.toFloat(),
+                spring(dampingRatio = 0.72f, stiffness = 190f)
+            )
+        }
+    }
+    val position = positionAnim.value
+    val stretch = 1f + minOf(
+        kotlin.math.abs((if (dragging) dragTarget else selectedTab.toFloat()) - position) * 0.45f,
+        0.65f
     )
-    val stretch = 1f + minOf(kotlin.math.abs(selectedTab - position) * 0.45f, 0.65f)
+    val lensScaleY by animateFloatAsState(
+        if (dragging) 1.28f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 260f),
+        label = "lensGrow"
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -222,6 +253,56 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
+                .onSizeChanged { barWidthPx = it.width }
+                .pointerInput(tabs.size) {
+                    fun tabAt(x: Float): Float {
+                        val itemPx = barWidthPx.toFloat() / tabs.size
+                        return (x / itemPx - 0.5f).coerceIn(0f, (tabs.size - 1).toFloat())
+                    }
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            dragging = true
+                            dragTarget = tabAt(offset.x)
+                            lastTickTab = kotlin.math.round(dragTarget).toInt()
+                            scope.launch {
+                                positionAnim.animateTo(
+                                    dragTarget,
+                                    spring(dampingRatio = 0.8f, stiffness = 420f)
+                                )
+                            }
+                        },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            dragTarget = tabAt(change.position.x)
+                            val nearest = kotlin.math.round(dragTarget).toInt()
+                            if (nearest != lastTickTab) {
+                                lastTickTab = nearest
+                                haptics.performHapticFeedback(
+                                    HapticFeedbackType.TextHandleMove
+                                )
+                            }
+                            scope.launch {
+                                positionAnim.animateTo(
+                                    dragTarget,
+                                    spring(dampingRatio = 0.85f, stiffness = 520f)
+                                )
+                            }
+                        },
+                        onDragEnd = {
+                            dragging = false
+                            onSelect(kotlin.math.round(dragTarget).toInt())
+                        },
+                        onDragCancel = {
+                            dragging = false
+                            scope.launch {
+                                positionAnim.animateTo(
+                                    selectedTab.toFloat(),
+                                    spring(dampingRatio = 0.72f, stiffness = 220f)
+                                )
+                            }
+                        }
+                    )
+                }
                 .shadow(18.dp, shape, clip = false)
                 .clip(shape)
                 .background(glassBrush)
@@ -237,7 +318,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                     .height(52.dp)
                     .graphicsLayer {
                         scaleX = stretch
-                        scaleY = 2f - stretch.coerceAtMost(1.25f)
+                        scaleY = lensScaleY * (2f - stretch.coerceAtMost(1.25f))
                     }
                     .clip(RoundedCornerShape(26.dp))
                     .background(capsuleBrush)
