@@ -19,8 +19,13 @@ jobs:
           hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
       - name: Debug-sign HAP with SDK sample materials
         run: |
-          find /opt -name "hap-sign-tool.jar" 2>/dev/null | head -3
-          find /opt -name "OpenHarmony*.pem" -o -name "OpenHarmony.p12" -o -name "*ProfileTemplate.json" 2>/dev/null | head -10
+          LIB=/opt/command-line-tools/sdk/default/openharmony/toolchains/lib
+          ls $LIB/*.pem
+          cat $LIB/UnsgnedDebugProfileTemplate.json
+          sed 's/com.example.myapplication/com.zhouyongxin.xagnthub/g; s/"bundle-name": "[^"]*"/"bundle-name": "com.zhouyongxin.xagnthub"/' $LIB/UnsgnedDebugProfileTemplate.json > /tmp/profile.json
+          java -jar $LIB/hap-sign-tool.jar sign-profile -keyAlias "openharmony application profile debug" -signAlg SHA256withECDSA -mode localSign -profileCertFile $LIB/OpenHarmonyProfileDebug.pem -inFile /tmp/profile.json -keystoreFile $LIB/OpenHarmony.p12 -outFile /tmp/debug.p7b -keyPwd 123456 -keystorePwd 123456
+          java -jar $LIB/hap-sign-tool.jar sign-app -keyAlias "openharmony application debug" -signAlg SHA256withECDSA -mode localSign -appCertFile $LIB/OpenHarmonyApplication.pem -profileFile /tmp/debug.p7b -inFile harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap -keystoreFile $LIB/OpenHarmony.p12 -outFile XAgntHUB-26.12.22-harmonyos-signed.hap -keyPwd 123456 -keystorePwd 123456
+          ls -la XAgntHUB-26.12.22-harmonyos-signed.hap
       - name: Rename HAP
         run: |
           find harmonyos -name "*.hap" -print
@@ -28,9 +33,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: XAgntHUB-harmonyos
-          path: XAgntHUB-26.12.22-harmonyos-unsigned.hap
+          path: |
+            XAgntHUB-26.12.22-harmonyos-unsigned.hap
+            XAgntHUB-26.12.22-harmonyos-signed.hap
       - name: Publish to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: V26.12.22
-          files: XAgntHUB-26.12.22-harmonyos-unsigned.hap
+          files: |
+            XAgntHUB-26.12.22-harmonyos-unsigned.hap
+            XAgntHUB-26.12.22-harmonyos-signed.hap
