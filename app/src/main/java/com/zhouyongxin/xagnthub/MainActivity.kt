@@ -133,39 +133,11 @@ private fun HubApp(viewModel: HubViewModel = viewModel()) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    if (darkBg) listOf(Color(0xFF1A1A22), Color(0xFF0D0D12), Color(0xFF12141C))
+                    if (darkBg) listOf(Color(0xFF23232E), Color(0xFF14141B), Color(0xFF1B1E28))
                     else listOf(Color(0xFFF4F2EC), Color(0xFFFAFAF8), Color(0xFFEEF1F6))
                 )
             )
     ) {
-        Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .size(280.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(
-                            Color(0xFF7FB2FF).copy(alpha = if (darkBg) 0.20f else 0.28f),
-                            Color.Transparent
-                        )
-                    ),
-                    CircleShape
-                )
-        )
-        Box(
-            Modifier
-                .align(Alignment.BottomStart)
-                .size(320.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(
-                            Color(0xFFFFC7A8).copy(alpha = if (darkBg) 0.14f else 0.30f),
-                            Color.Transparent
-                        )
-                    ),
-                    CircleShape
-                )
-        )
     Scaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },

@@ -55,17 +55,17 @@ fun HubCard(
     val shape = RoundedCornerShape(28.dp)
     val glass = if (dark) {
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f))
+            listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.08f))
         )
     } else {
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.55f))
+            listOf(Color.White.copy(alpha = 0.65f), Color.White.copy(alpha = 0.35f))
         )
     }
-    val rim = if (dark) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.95f)
+    val rim = if (dark) Color.White.copy(alpha = 0.45f) else Color.White.copy(alpha = 1f)
     var m = modifier
         .fillMaxWidth()
-        .shadow(14.dp, shape, clip = false)
+        .shadow(8.dp, shape, clip = false)
         .clip(shape)
         .background(glass)
         .border(1.dp, rim, shape)
