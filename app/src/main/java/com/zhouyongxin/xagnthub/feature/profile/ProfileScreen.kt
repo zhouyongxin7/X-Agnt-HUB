@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.zhouyongxin.xagnthub.core.ui.EmptyState
 import com.zhouyongxin.xagnthub.core.ui.HubCard
 import com.zhouyongxin.xagnthub.core.ui.PageHeader
+import com.zhouyongxin.xagnthub.core.ui.ProviderLogo
 import com.zhouyongxin.xagnthub.core.ui.SectionTitle
 import com.zhouyongxin.xagnthub.core.ui.StatusText
 import com.zhouyongxin.xagnthub.data.db.ModelConfigEntity
@@ -93,21 +94,11 @@ fun ProfileScreen(
             HubCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Vendor logo mark: brand-coloured tile with its initial.
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(preset?.brandColor ?: 0xFF6E6E73)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = preset?.mark ?: "AI",
-                                color = Color.White,
-                                fontSize = if ((preset?.mark?.length ?: 2) > 1) 14.sp else 19.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        ProviderLogo(
+                            mark = preset?.mark ?: "AI",
+                            brandColor = preset?.brandColor ?: 0xFF6E6E73,
+                            logoDomain = preset?.logoDomain.orEmpty()
+                        )
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(model.name, style = MaterialTheme.typography.titleMedium)

@@ -17,11 +17,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zhouyongxin.xagnthub.core.theme.Silver
 import com.zhouyongxin.xagnthub.core.theme.StatusGreen
@@ -145,5 +154,47 @@ fun StatBlock(value: String, label: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/**
+ * Real vendor logo: loads the vendor site's official favicon at runtime,
+ * falling back to the brand-coloured initial tile while loading / offline.
+ */
+@Composable
+fun ProviderLogo(mark: String, brandColor: Long, logoDomain: String, size: Int = 44) {
+    val bitmap by produceState<android.graphics.Bitmap?>(null, logoDomain) {
+        value = if (logoDomain.isBlank()) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val url = java.net.URL(
+                    "https://www.google.com/s2/favicons?domain=$logoDomain&sz=128"
+                )
+                url.openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
+            }.getOrNull()
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(size.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (bitmap != null) Color.White else Color(brandColor)),
+        contentAlignment = Alignment.Center
+    ) {
+        val bmp = bitmap
+        if (bmp != null) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size((size - 10).dp)
+            )
+        } else {
+            Text(
+                text = mark,
+                color = Color.White,
+                fontSize = if (mark.length > 1) 14.sp else 19.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
