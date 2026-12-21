@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+  <title>X Agnt HUB</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="layout">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <img class="brand-icon" src="../assets/icon.png" alt="X Agnt HUB" />
+        <div>
+          <div class="brand-name">X Agnt HUB</div>
+          <div class="brand-sub">集成 AI 智能控制</div>
+        </div>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-foot">
+        <div id="controller-status" class="controller-status"></div>
+        <div class="version">V26.12.22 · Windows</div>
+      </div>
+    </aside>
+    <main class="content">
+      <section id="section-home" class="section"></section>
+      <section id="section-chat" class="section hidden"></section>
+      <section id="section-agents" class="section hidden"></section>
+      <section id="section-automation" class="section hidden"></section>
+      <section id="section-profile" class="section hidden"></section>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <script src="presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
