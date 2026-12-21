@@ -10,36 +10,114 @@ data class ProviderPreset(
     val baseUrl: String,
     val modelId: String,
     val needsKey: Boolean = true,
-    val note: String = ""
+    val note: String = "",
+    /** Official page where the user applies for an API key. */
+    val keyUrl: String = "",
+    /** Brand colour (ARGB) for the provider logo mark. */
+    val brandColor: Long = 0xFF1D1D1F,
+    /** Short logo mark letter shown in the brand tile. */
+    val mark: String = "AI"
 )
 
 object ProviderPresets {
     val all: List<ProviderPreset> = listOf(
-        ProviderPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-6.3-astra"),
-        ProviderPreset(
-            "claude", "Claude", "https://api.anthropic.com/v1", "claude-sonnet-5-5",
-            note = "经 OpenAI 兼容接口接入"
-        ),
-        ProviderPreset(
-            "gemini", "Gemini",
+        ProviderPreset("openai", "OpenAI", "https://api.openai.com/v1", "gpt-6.3-astra",
+            keyUrl = "https://platform.openai.com/api-keys", brandColor = 0xFF000000, mark = "O"),
+        ProviderPreset("claude", "Claude", "https://api.anthropic.com/v1", "claude-sonnet-5-5",
+            note = "经 OpenAI 兼容接口接入",
+            keyUrl = "https://console.anthropic.com/settings/keys", brandColor = 0xFFD97757, mark = "C"),
+        ProviderPreset("gemini", "Gemini",
             "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash",
-            note = "经 OpenAI 兼容接口接入"
-        ),
-        ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash"),
+            note = "经 OpenAI 兼容接口接入",
+            keyUrl = "https://aistudio.google.com/apikey", brandColor = 0xFF4285F4, mark = "G"),
+        ProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", "deepseek-flash",
+            keyUrl = "https://platform.deepseek.com/api_keys", brandColor = 0xFF4D6BFE, mark = "D"),
+        ProviderPreset("qwen", "通义千问",
+            "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash",
+            keyUrl = "https://bailian.console.aliyun.com/?tab=model#/api-key",
+            brandColor = 0xFF6C3CE9, mark = "Q"),
+        ProviderPreset("zhipu", "智谱 AI",
+            "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash",
+            note = "免费模型",
+            keyUrl = "https://open.bigmodel.cn/usercenter/apikeys",
+            brandColor = 0xFF3859FF, mark = "智"),
+        ProviderPreset("kimi", "Kimi · 月之暗面",
+            "https://api.moonshot.cn/v1", "kimi-k3.1-pro",
+            keyUrl = "https://platform.kimi.com/console/api-keys",
+            brandColor = 0xFF16191E, mark = "K"),
+        ProviderPreset("doubao", "豆包 · 火山方舟",
+            "https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-2-2-turbo-261215",
+            note = "需在方舟控制台开通模型",
+            keyUrl = "https://ark.volcengine.com/region:cn-beijing/apikey",
+            brandColor = 0xFF3370FF, mark = "豆"),
+        ProviderPreset("ernie", "文心一言 · 百度千帆",
+            "https://qianfan.baidubce.com/v2", "ernie-4.5-turbo-128k",
+            keyUrl = "https://console.bce.baidu.com/qianfan/ais/console/applicationConsole/application",
+            brandColor = 0xFF2932E1, mark = "文"),
+        ProviderPreset("hunyuan", "腾讯混元",
+            "https://api.hunyuan.cloud.tencent.com/v1", "hunyuan-turbos-latest",
+            keyUrl = "https://console.cloud.tencent.com/hunyuan/api-key",
+            brandColor = 0xFF0052D9, mark = "混"),
+        ProviderPreset("minimax", "MiniMax",
+            "https://api.minimaxi.com/v1", "MiniMax-M2",
+            keyUrl = "https://platform.minimaxi.com/user-center/basic-information/interface-key",
+            brandColor = 0xFFE73562, mark = "M"),
+        ProviderPreset("stepfun", "阶跃星辰 StepFun",
+            "https://api.stepfun.com/v1", "step-2-16k",
+            keyUrl = "https://platform.stepfun.com/interface-key",
+            brandColor = 0xFF0057FF, mark = "阶"),
+        ProviderPreset("yi", "零一万物 Yi",
+            "https://api.lingyiwanwu.com/v1", "yi-large",
+            keyUrl = "https://platform.lingyiwanwu.com/apikeys",
+            brandColor = 0xFF003425, mark = "一"),
+        ProviderPreset("spark", "讯飞星火",
+            "https://spark-api-open.xf-yun.com/v1", "generalv3.5",
+            keyUrl = "https://console.xfyun.cn/services/bm35",
+            brandColor = 0xFF0070F3, mark = "星"),
+        ProviderPreset("grok", "Grok · xAI",
+            "https://api.x.ai/v1", "grok-4.7",
+            keyUrl = "https://console.x.ai", brandColor = 0xFF000000, mark = "X"),
+        ProviderPreset("mistral", "Mistral AI",
+            "https://api.mistral.ai/v1", "mistral-large-latest",
+            keyUrl = "https://console.mistral.ai/api-keys",
+            brandColor = 0xFFFF7000, mark = "M"),
+        ProviderPreset("cohere", "Cohere",
+            "https://api.cohere.com/compatibility/v1", "command-a-03-2025",
+            keyUrl = "https://dashboard.cohere.com/api-keys",
+            brandColor = 0xFF39594D, mark = "Co"),
+        ProviderPreset("perplexity", "Perplexity",
+            "https://api.perplexity.ai", "sonar",
+            keyUrl = "https://www.perplexity.ai/settings/api",
+            brandColor = 0xFF20808D, mark = "P"),
+        ProviderPreset("openrouter", "OpenRouter（聚合）",
+            "https://openrouter.ai/api/v1", "openrouter/free",
+            note = "一把 Key 用各家模型",
+            keyUrl = "https://openrouter.ai/keys",
+            brandColor = 0xFF6467F2, mark = "OR"),
+        ProviderPreset("siliconflow", "硅基流动（聚合）",
+            "https://api.siliconflow.cn/v1", "deepseek-ai/DeepSeek-V4-Flash",
+            note = "一把 Key 用各家开源模型",
+            keyUrl = "https://cloud.siliconflow.cn/account/ak",
+            brandColor = 0xFF7C3AED, mark = "硅"),
+        ProviderPreset("groq", "Groq",
+            "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile",
+            keyUrl = "https://console.groq.com/keys",
+            brandColor = 0xFFF55036, mark = "Gq"),
+        ProviderPreset("together", "Together AI",
+            "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+            keyUrl = "https://api.together.ai/settings/api-keys",
+            brandColor = 0xFF0F6FFF, mark = "T"),
         ProviderPreset(
-            "qwen", "通义千问",
-            "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash"
+            "ollama", "Ollama（本地）", "http://10.0.2.2:11434/v1", "llama3.1",
+            needsKey = false, note = "本地服务，真机填电脑局域网 IP",
+            keyUrl = "https://ollama.com/download", brandColor = 0xFF000000, mark = "Ol"
         ),
-        ProviderPreset(
-            "zhipu", "智谱 AI",
-            "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash"
-        ),
-        ProviderPreset(
-            "ollama", "Ollama", "http://10.0.2.2:11434/v1", "llama3.1",
-            needsKey = false, note = "本地服务，模拟器用 10.0.2.2，真机填电脑局域网 IP"
-        ),
-        ProviderPreset("custom", "自定义兼容 API", "", "", note = "任何 OpenAI 兼容接口")
+        ProviderPreset("custom", "自定义兼容 API", "", "",
+            note = "任何 OpenAI 兼容接口", brandColor = 0xFF6E6E73, mark = "+")
     )
+
+    fun byProvider(provider: String): ProviderPreset? =
+        all.firstOrNull { it.provider == provider }
 }
 
 /** Built-in Agent departments from the product spec (seeded once, editable). */

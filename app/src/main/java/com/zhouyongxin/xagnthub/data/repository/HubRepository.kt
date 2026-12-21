@@ -31,8 +31,9 @@ class HubRepository(
     /** First-launch seed: provider templates (unconnected) + departments. */
     suspend fun seedIfEmpty() {
         migrateRetiredPresets()
-        if (db.modelConfigDao().count() == 0) {
-            ProviderPresets.all.forEach { preset ->
+        run {
+            val existing = db.modelConfigDao().getAll().map { it.provider }.toSet()
+            ProviderPresets.all.filter { it.provider !in existing }.forEach { preset ->
                 db.modelConfigDao().insert(
                     ModelConfigEntity(
                         name = preset.displayName,

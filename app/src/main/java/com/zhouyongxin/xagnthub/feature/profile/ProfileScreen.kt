@@ -1,6 +1,11 @@
 package com.zhouyongxin.xagnthub.feature.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -77,11 +87,28 @@ fun ProfileScreen(
             item { EmptyState("暂无模型", "点右上角加号添加自定义兼容 API。") }
         }
         items(models, key = { it.id }) { model ->
-            val presetNote = ProviderPresets.all
-                .firstOrNull { it.provider == model.provider }?.note.orEmpty()
+            val preset = ProviderPresets.byProvider(model.provider)
+            val presetNote = preset?.note.orEmpty()
+            val uriHandler = LocalUriHandler.current
             HubCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Vendor logo mark: brand-coloured tile with its initial.
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(preset?.brandColor ?: 0xFF6E6E73)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = preset?.mark ?: "AI",
+                                color = Color.White,
+                                fontSize = if ((preset?.mark?.length ?: 2) > 1) 14.sp else 19.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(model.name, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -117,12 +144,23 @@ fun ProfileScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = {
-                            onTestModel(model) { message -> testMessage = "${model.name}：$message" }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("测试连接") }
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        if (!preset?.keyUrl.isNullOrBlank()) {
+                            OutlinedButton(
+                                onClick = { uriHandler.openUri(preset!!.keyUrl) },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("申请 API Key") }
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        Button(
+                            onClick = {
+                                onTestModel(model) { message ->
+                                    testMessage = "${model.name}：$message"
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("测试连接") }
+                    }
                 }
             }
         }
