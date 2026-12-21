@@ -249,6 +249,16 @@ fun ProfileScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(Modifier.height(14.dp))
+                    val updateUriHandler = LocalUriHandler.current
+                    Button(
+                        onClick = {
+                            updateUriHandler.openUri(
+                                "https://github.com/zhouyongxin7/X-Agnt-HUB/releases"
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("检查版本更新") }
                 }
             }
         }

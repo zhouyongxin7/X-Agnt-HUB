@@ -277,7 +277,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 10.dp)
+            .padding(horizontal = 22.dp, vertical = 6.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -336,7 +336,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                 .clip(shape)
                 .background(glassBrush)
                 .border(1.dp, rim, shape)
-                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .padding(horizontal = 6.dp, vertical = 5.dp)
         ) {
             val itemWidth = maxWidth / tabs.size
             // The liquid capsule, sliding under the icons.
@@ -344,18 +344,18 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                 modifier = Modifier
                     .offset(x = itemWidth * position)
                     .width(itemWidth)
-                    .height(52.dp)
+                    .height(46.dp)
                     .graphicsLayer {
                         scaleX = stretch
                         scaleY = lensScaleY * (2f - stretch.coerceAtMost(1.25f))
                     }
-                    .clip(RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(23.dp))
                     .background(capsuleBrush)
                     .border(
                         1.dp,
                         if (dark) Color.White.copy(alpha = 0.45f)
                         else Color.White.copy(alpha = 0.95f),
-                        RoundedCornerShape(26.dp)
+                        RoundedCornerShape(23.dp)
                     )
             )
             Row(
@@ -378,7 +378,7 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp)
+                            .height(46.dp)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -390,13 +390,13 @@ private fun LiquidGlassTabBar(selectedTab: Int, onSelect: (Int) -> Unit) {
                             tab.icon,
                             contentDescription = tab.label,
                             tint = tint,
-                            modifier = Modifier.size(23.dp).scale(scale)
+                            modifier = Modifier.size(20.dp).scale(scale)
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             tab.label,
                             color = tint,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = if (selected) FontWeight.SemiBold
                             else FontWeight.Normal,
                             maxLines = 1
