@@ -71,7 +71,7 @@ fun ProfileScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { PageHeader("个人中心", "API 管理 · 模型管理 · 安全设置") }
 
@@ -105,63 +105,37 @@ fun ProfileScreen(
             val presetNote = preset?.note.orEmpty()
             val uriHandler = LocalUriHandler.current
             HubCard {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProviderLogo(
                             provider = model.provider,
                             mark = preset?.mark ?: "AI",
-                            brandColor = preset?.brandColor ?: 0xFF6E6E73
+                            brandColor = preset?.brandColor ?: 0xFF6E6E73,
+                            size = 52
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    model.name,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                val tierText = when (preset?.tier) {
-                                    "free" -> "免费"
-                                    "freemium" -> "免费额度"
-                                    else -> "付费"
-                                }
-                                val tierColor = when (preset?.tier) {
-                                    "free" -> Color(0xFF248A3D)
-                                    "freemium" -> Color(0xFFB25000)
-                                    else -> Color(0xFF6E6E73)
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(tierColor.copy(alpha = 0.14f))
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        tierText,
-                                        color = tierColor,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
+                            Text(
+                                model.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 text = model.modelId.ifBlank { "未填写模型 ID" },
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(Modifier.width(12.dp))
                         Switch(
                             checked = model.enabled,
                             onCheckedChange = { onSetModelEnabled(model, it) },
-                            modifier = Modifier.scale(1.25f),
+                            modifier = Modifier.scale(1.2f),
                             colors = androidx.compose.material3.SwitchDefaults.colors(
                                 checkedTrackColor = Color(0xFF30D158),
                                 checkedThumbColor = Color.White,
@@ -170,6 +144,41 @@ fun ProfileScreen(
                                 uncheckedBorderColor = Color.Transparent
                             )
                         )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val tierText = when (preset?.tier) {
+                            "free" -> "免费"
+                            "freemium" -> "免费额度"
+                            else -> "付费"
+                        }
+                        val tierColor = when (preset?.tier) {
+                            "free" -> Color(0xFF30D158)
+                            "freemium" -> Color(0xFFFF9F0A)
+                            else -> Color(0xFFAEAEB2)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(tierColor.copy(alpha = 0.18f))
+                                .padding(horizontal = 12.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                tierText,
+                                color = tierColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        StatusText(
+                            connected = model.isConnected,
+                            configured = model.hasKey || model.provider == "ollama",
+                            enabled = model.enabled
+                        )
+                        Spacer(Modifier.weight(1f))
                         IconButton(onClick = { editing = model }) {
                             Icon(Icons.Filled.Edit, contentDescription = "编辑模型")
                         }
@@ -177,22 +186,17 @@ fun ProfileScreen(
                             Icon(Icons.Filled.Delete, contentDescription = "删除模型")
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    StatusText(
-                        connected = model.isConnected,
-                        configured = model.hasKey || model.provider == "ollama",
-                        enabled = model.enabled
-                    )
+                    Spacer(Modifier.height(10.dp))
                     Text(
                         text = buildString {
                             append(if (model.hasKey) "API Key 已加密保存" else "未填写 API Key")
                             append(" · 已调用 ${model.callCount} 次")
                             if (presetNote.isNotBlank()) append(" · $presetNote")
                         },
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(18.dp))
                     Row(modifier = Modifier.fillMaxWidth()) {
                         if (!preset?.keyUrl.isNullOrBlank()) {
                             OutlinedButton(
@@ -238,7 +242,7 @@ fun ProfileScreen(
                     Text("X Agnt HUB", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "版本 V26.12.21（V1.0）· Android 移动端 AI 智能中枢\n" +
+                        "版本 V26.12.22 · Android 移动端 AI 智能中枢\n" +
                             "多 AI 模型集成 · 多智能体协作 · 自动化任务管理\n" +
                             "永鑫科技（YONGXIN TECHNOLOGY）\n" +
                             "作者：周永鑫（GitHub: zhouyongxin7）",
