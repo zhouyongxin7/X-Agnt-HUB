@@ -47,7 +47,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            PageHeader("X Agnt HUB", "AI 智能驾驶舱 · 所有数据保存在本机")
+            PageHeader("X Agnt HUB", "集成 AI 智能控制 · 所有数据保存在本机")
         }
         item {
             HubCard {
