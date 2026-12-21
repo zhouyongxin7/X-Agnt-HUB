@@ -14,14 +14,18 @@ Android 移动端 AI 智能中枢：多 AI 模型集成、多智能体协作、�
 - Kotlin + Jetpack Compose + MVVM，包结构按 app / core / feature / domain / data 分层，
   为 HarmonyOS 原生适配预留架构。
 - 五个底部导航：首页（集成 AI 智能控制）、AI 对话、Agent 管理、自动化、个人中心。
-  苹果式黑白灰简约风，大留白、圆角卡片、柔和阴影。
+  全页面苹果液态玻璃（Liquid Glass）：半透玻璃卡片、焦散高光、同心圆角，
+  底部菜单为可拖拽跟随的玻璃透镜（弹簧回弹 ζ=0.42、拖拽拉伸、松手落位）。
 - 首页智能控制：模型连接状态、Agent / 对话 / 调用统计、快捷入口。
   未配置或未通过连接测试的模型如实显示未连接，不造假。
 - AI 对话：多模型切换、指定 Agent 对话、流式回答（SSE）、多轮上下文、
   对话历史（Room 本地存储）、新建 / 删除对话、停止生成。
-- API 管理：预置 OpenAI、Claude、Gemini、DeepSeek、通义千问、智谱 AI、Ollama、
-  自定义兼容 API 模板；每模型独立配置名称 / API Key / Base URL / 模型 ID /
-  温度参数 / 启停 / 调用次数，带真实连接测试。
+- API 管理：预置 22 家主流 AI（OpenAI、Claude、Gemini、DeepSeek、通义千问、
+  智谱 AI、Kimi、豆包、文心、混元、MiniMax、阶跃、星火、Grok、Mistral、
+  Cohere、OpenRouter、硅基流动、Groq、Together、Ollama、自定义），带厂商
+  官方 Logo、API Key 申请链接，按免费 / 有免费额度 / 付费分组；每模型独立
+  配置名称 / API Key / Base URL / 模型 ID / 温度参数 / 启停 / 调用次数，
+  带真实连接测试，旧预置自动迁移到当前模型。
 - 真实模型接入：OpenAI 兼容接口适配器一套覆盖上述各家（Claude / Gemini 经其
   OpenAI 兼容端点），统一 `ModelAdapter` 接口预留原生适配。
 - Agent 管理：预置 CEO / COO / CTO / 设计部 / 研究部 / 数据部 / 办公部 / 执行部，
