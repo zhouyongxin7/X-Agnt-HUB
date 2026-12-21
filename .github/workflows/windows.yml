@@ -1,0 +1,40 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: windows
+        run: npm install
+
+      - name: Build NSIS installer
+        working-directory: windows
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XAgntHUB-windows
+          path: windows/dist/XAgntHUB-26.12.22-Setup.exe
+
+      - name: Publish to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: V26.12.22
+          files: windows/dist/XAgntHUB-26.12.22-Setup.exe
