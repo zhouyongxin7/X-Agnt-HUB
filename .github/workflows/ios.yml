@@ -11,6 +11,17 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+      - name: Restore binary assets from Android resources
+        run: |
+          for d in ios/XAgntHUB/Assets.xcassets/logo_*.imageset; do
+            name=$(basename "$d" .imageset)
+            cp "app/src/main/res/drawable-nodpi/${name}.png" "$d/${name}.png" || echo "missing $name"
+          done
+          SRC=app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          for size in 40 58 60 80 87 120 180 1024; do
+            sips -z $size $size "$SRC" --out "ios/XAgntHUB/Assets.xcassets/AppIcon.appiconset/icon-${size}.png" >/dev/null
+          done
+          ls ios/XAgntHUB/Assets.xcassets/AppIcon.appiconset/
       - name: Build unsigned app
         run: |
           xcodebuild -project ios/XAgntHUB.xcodeproj -scheme XAgntHUB \
