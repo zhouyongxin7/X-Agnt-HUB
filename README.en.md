@@ -1,5 +1,7 @@
 # X Agnt HUB
 
+![X Agnt HUB](docs/homepage.jpg)
+
 An AI hub for Android: multi-model integration, multi-agent collaboration,
 and automation task management.
 

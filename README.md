@@ -1,5 +1,7 @@
 # X Agnt HUB
 
+![X Agnt HUB](docs/homepage.jpg)
+
 Android 移动端 AI 智能中枢：多 AI 模型集成、多智能体协作、自动化任务管理。
 
 [English](README.en.md)
