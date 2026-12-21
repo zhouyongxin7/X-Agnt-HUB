@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -215,7 +217,7 @@ fun ChatScreen(
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("问任何 AI…") },
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
                 maxLines = 4
             )
             Spacer(Modifier.width(8.dp))
@@ -237,9 +239,21 @@ fun ChatScreen(
                             onSend(conversation, currentModel, agent, text)
                         }
                     },
-                    enabled = input.isNotBlank()
+                    enabled = input.isNotBlank(),
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (input.isNotBlank()) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant
+                        )
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "发送")
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "发送",
+                        tint = if (input.isNotBlank()) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -264,19 +278,13 @@ private fun MessageBubble(role: String, content: String) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.86f)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 20.dp,
-                        topEnd = 20.dp,
-                        bottomStart = if (isUser) 20.dp else 6.dp,
-                        bottomEnd = if (isUser) 6.dp else 20.dp
-                    )
+                .then(
+                    if (isUser) Modifier
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(horizontal = 16.dp, vertical = 11.dp)
+                    else Modifier.padding(horizontal = 2.dp, vertical = 4.dp)
                 )
-                .background(
-                    if (isUser) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.surface
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
             if (!isUser) {
                 Text(
@@ -288,9 +296,8 @@ private fun MessageBubble(role: String, content: String) {
             }
             Text(
                 text = content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isUser) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
