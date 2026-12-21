@@ -40,8 +40,7 @@ jobs:
                   out=subprocess.run(["openssl","x509","-noout","-subject","-issuer","-in",f"/tmp/{name}.{i}.pem"],capture_output=True,text=True)
                   print(i,out.stdout.strip())
           dbg=re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",open(lib+"/OpenHarmonyProfileDebug.pem").read(),re.S)
-          open("/tmp/app-chain.cer","w").write(cert+"\n"+"
-".join(dbg[1:])+"\n")
+          open("/tmp/app-chain.cer","w").write(cert+chr(10)+chr(10).join(dbg[1:])+chr(10))
           print(tpl["bundle-info"].keys())
           PY
           java -jar $LIB/hap-sign-tool.jar sign-profile -keyAlias "openharmony application profile release" -signAlg SHA256withECDSA -mode localSign -profileCertFile $LIB/OpenHarmonyProfileRelease.pem -inFile /tmp/profile.json -keystoreFile $LIB/OpenHarmony.p12 -outFile /tmp/release.p7b -keyPwd 123456 -keystorePwd 123456
