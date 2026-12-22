@@ -20,19 +20,18 @@ jobs:
       - name: Debug-sign HAP with SDK sample materials
         run: |
           LIB=/opt/command-line-tools/sdk/default/openharmony/toolchains/lib
-          cat $LIB/UnsgnedDebugProfileTemplate.json
+          cat $LIB/UnsgnedReleasedProfileTemplate.json
           python3 - <<'PY'
           import json, time, os
           lib=os.environ.get("LIB","/opt/command-line-tools/sdk/default/openharmony/toolchains/lib")
-          tpl=json.load(open(lib+"/UnsgnedDebugProfileTemplate.json"))
+          tpl=json.load(open(lib+"/UnsgnedReleasedProfileTemplate.json"))
           tpl["bundle-info"]["bundle-name"]="com.zhouyongxin.xagnthub"
           now=int(time.time())
           tpl["validity"]={"not-before":now-86400,"not-after":now+86400*3650}
-          tpl["debug-info"]={"device-ids":["*"],"device-id-type":"udid"}
           json.dump(tpl,open("/tmp/profile.json","w"))
           cert=tpl["bundle-info"].get("development-certificate") or tpl["bundle-info"].get("distribution-certificate","")
           import re, subprocess
-          for name in ["OpenHarmonyProfileDebug.pem","OpenHarmonyProfileDebug.pem"]:
+          for name in ["OpenHarmonyProfileRelease.pem","OpenHarmonyProfileRelease.pem"]:
               pem=open(lib+"/"+name).read()
               certs=re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",pem,re.S)
               print(name,len(certs))
@@ -40,12 +39,12 @@ jobs:
                   open(f"/tmp/{name}.{i}.pem","w").write(c)
                   out=subprocess.run(["openssl","x509","-noout","-subject","-issuer","-in",f"/tmp/{name}.{i}.pem"],capture_output=True,text=True)
                   print(i,out.stdout.strip())
-          dbg=re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",open(lib+"/OpenHarmonyProfileDebug.pem").read(),re.S)
+          dbg=re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",open(lib+"/OpenHarmonyProfileRelease.pem").read(),re.S)
           open("/tmp/app-chain.cer","w").write(cert+chr(10)+chr(10).join([dbg[1],dbg[0]])+chr(10))
           print(tpl["bundle-info"].keys())
           PY
-          java -jar $LIB/hap-sign-tool.jar sign-profile -keyAlias "openharmony application profile debug" -signAlg SHA256withECDSA -mode localSign -profileCertFile $LIB/OpenHarmonyProfileDebug.pem -inFile /tmp/profile.json -keystoreFile $LIB/OpenHarmony.p12 -outFile /tmp/debug.p7b -keyPwd 123456 -keystorePwd 123456
-          java -jar $LIB/hap-sign-tool.jar sign-app -keyAlias "openharmony application debug" -signAlg SHA256withECDSA -mode localSign -appCertFile /tmp/app-chain.cer -profileFile /tmp/debug.p7b -inFile harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap -keystoreFile $LIB/OpenHarmony.p12 -outFile XAgntHUB-26.12.23-harmonyos-signed.hap -keyPwd 123456 -keystorePwd 123456
+          java -jar $LIB/hap-sign-tool.jar sign-profile -keyAlias "openharmony application profile release" -signAlg SHA256withECDSA -mode localSign -profileCertFile $LIB/OpenHarmonyProfileRelease.pem -inFile /tmp/profile.json -keystoreFile $LIB/OpenHarmony.p12 -outFile /tmp/release.p7b -keyPwd 123456 -keystorePwd 123456
+          java -jar $LIB/hap-sign-tool.jar sign-app -keyAlias "openharmony application release" -signAlg SHA256withECDSA -mode localSign -appCertFile /tmp/app-chain.cer -profileFile /tmp/release.p7b -inFile harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap -keystoreFile $LIB/OpenHarmony.p12 -outFile XAgntHUB-26.12.23-harmonyos-signed.hap -keyPwd 123456 -keystorePwd 123456
           ls -la XAgntHUB-26.12.23-harmonyos-signed.hap
       - name: Rename HAP
         run: |
