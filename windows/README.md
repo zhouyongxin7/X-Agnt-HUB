@@ -37,7 +37,7 @@ Windows 桌面端 AI 智能中枢，与安卓版 / 鸿蒙版同一产品：多 A
 
 ## 安装与使用
 
-1. 从发布页下载 `XAgntHUB-26.12.22-Setup.exe` 并安装
+1. 从发布页下载 `XAgntHUB-26.12.23-Setup.exe` 并安装
    （安装包未做代码签名，Windows SmartScreen 可能提示，选「仍要运行」）。
 2. 打开「个人中心」，选一个模型（如智谱免费模型或 DeepSeek），
    点「申请 API Key」到官网申请，或直接「编辑配置」填入你自己的 Key，
@@ -54,12 +54,12 @@ Windows 桌面端 AI 智能中枢，与安卓版 / 鸿蒙版同一产品：多 A
 cd windows
 npm install
 npm start          # 本地运行（开发调试）
-npm run dist       # 打包 NSIS 安装包，输出 dist/XAgntHUB-26.12.22-Setup.exe
+npm run dist       # 打包 NSIS 安装包，输出 dist/XAgntHUB-26.12.23-Setup.exe
 ```
 
 技术栈：Electron + 原生 HTML/CSS/JS（无构建步骤）。CI 见仓库
 `.github/workflows/windows.yml`（windows-latest 上打包并发布到
-V26.12.22 发布页）。
+V26.12.23 发布页）。
 
 ## 作者
 

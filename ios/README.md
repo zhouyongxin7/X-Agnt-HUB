@@ -24,11 +24,11 @@ xcodebuild -project ios/XAgntHUB.xcodeproj -scheme XAgntHUB \
   -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
 ```
 
-Bundle ID：`com.zhouyongxin.xagnthub`，版本 V26.12.22。
+Bundle ID：`com.zhouyongxin.xagnthub`，版本 V26.12.23。
 
 ## 安装（侧载）
 
-CI 产出的是**未签名 IPA**（`XAgntHUB-26.12.22-ios-unsigned.ipa`），
+CI 产出的是**未签名 IPA**（`XAgntHUB-26.12.23-ios-unsigned.ipa`），
 不能直接装到未越狱 iPhone，需用自己的 Apple ID 签名侧载，例如：
 
 1. AltStore / SideStore：电脑装 AltServer，手机装 AltStore 后导入 IPA

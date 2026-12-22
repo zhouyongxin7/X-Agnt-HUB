@@ -933,7 +933,7 @@ function renderProfile() {
     '<div class="card">' +
       '<div class="row"><img src="../assets/icon.png" alt="" style="width:52px;height:52px;border-radius:14px">' +
       '<div><div class="model-name">X Agnt HUB</div>' +
-      '<div class="model-id">版本 V26.12.22 · Windows 桌面端 AI 智能中枢</div></div></div>' +
+      '<div class="model-id">版本 V26.12.23 · Windows 桌面端 AI 智能中枢</div></div></div>' +
       '<p class="muted" style="margin-top:14px;line-height:1.8">永鑫科技（YONGXIN TECHNOLOGY）<br>作者：周永鑫（GitHub: zhouyongxin7）</p>' +
       '<div class="card-actions">' +
         '<button class="btn primary" id="check-update">检查版本更新</button>' +

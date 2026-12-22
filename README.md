@@ -46,10 +46,10 @@ Android 移动端 AI 智能中枢：多 AI 模型集成、多智能体协作、�
 
 四个平台版本均在 [Releases](https://github.com/zhouyongxin7/X-Agnt-HUB/releases) 发布页下载：
 
-- **Android**：`XAgntHUB-26.12.22.apk`（华为 HarmonyOS 设备可通过卓易通等容器安装）
-- **HarmonyOS 原生**：`XAgntHUB-26.12.22-harmonyos-signed.hap`（调试签名，源码在 `harmonyos/`）
-- **iOS**：`XAgntHUB-26.12.22-ios-unsigned.ipa`（未签名，需 AltStore/Xcode 自签侧载，源码在 `ios/`）
-- **Windows**：`XAgntHUB-26.12.22-Setup.exe`（源码在 `windows/`）
+- **Android**：`XAgntHUB-26.12.23.apk`（华为 HarmonyOS 设备可通过卓易通等容器安装）
+- **HarmonyOS 原生**：`XAgntHUB-26.12.23-harmonyos-signed.hap`（调试签名，源码在 `harmonyos/`）
+- **iOS**：`XAgntHUB-26.12.23-ios-unsigned.ipa`（未签名，需 AltStore/Xcode 自签侧载，源码在 `ios/`）
+- **Windows**：`XAgntHUB-26.12.23-Setup.exe`（源码在 `windows/`）
 
 1. 安装对应平台的安装包。
 2. 打开「个人中心」，选择一个模型（如 DeepSeek），填入你自己的 API Key，

@@ -13,8 +13,8 @@ android {
         applicationId = "com.zhouyongxin.xagnthub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 261222
-        versionName = "26.12.22"
+        versionCode = 261223
+        versionName = "26.12.23"
     }
 
     signingConfigs {
