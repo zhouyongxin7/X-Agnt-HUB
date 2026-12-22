@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -28,6 +29,16 @@ class OpenAiCompatibleAdapter(
 
     private fun normalizeBase(baseUrl: String): String = baseUrl.trim().trimEnd('/')
 
+    /** Plain http would expose the key, so allow it only on this device or the LAN. */
+    private fun leaksKey(endpoint: ModelEndpoint): Boolean {
+        val url = normalizeBase(endpoint.baseUrl).toHttpUrlOrNull() ?: return false
+        if (url.isHttps || endpoint.apiKey.isBlank()) return false
+        val local = Regex(
+            """localhost|::1|.*\.local|(127|10)(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}"""
+        )
+        return !local.matches(url.host)
+    }
+
     private fun Request.Builder.authorize(endpoint: ModelEndpoint): Request.Builder {
         if (endpoint.apiKey.isNotBlank()) {
             header("Authorization", "Bearer ${endpoint.apiKey.trim()}")
@@ -39,6 +50,9 @@ class OpenAiCompatibleAdapter(
         withContext(Dispatchers.IO) {
             if (endpoint.baseUrl.isBlank()) {
                 return@withContext AdapterResult.Error("Base URL 为空，请先填写接口地址")
+            }
+            if (leaksKey(endpoint)) {
+                return@withContext AdapterResult.Error("公网地址请使用 https://，http 会让 API Key 明文传输")
             }
             // Some providers (e.g. Zhipu) have no GET /models endpoint, so test
             // with a minimal real chat completion instead: validates key + model.
@@ -97,6 +111,7 @@ class OpenAiCompatibleAdapter(
 
     override fun streamChat(endpoint: ModelEndpoint, turns: List<ChatTurn>): Flow<String> =
         callbackFlow {
+            if (leaksKey(endpoint)) throw AdapterException("公网地址请使用 https://，http 会让 API Key 明文传输")
             val messages = JSONArray()
             turns.forEach { turn ->
                 messages.put(

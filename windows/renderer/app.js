@@ -42,6 +42,7 @@ const ui = {
 };
 const streamWaiters = new Map(); // id -> {onChunk, resolve}
 const automationTimers = new Map();
+const runningTasks = new Set();
 
 /* ---------------- state seed / persistence ---------------- */
 
@@ -750,20 +751,39 @@ function editAgent(existing) {
 function scheduleAutomation() {
   for (const timer of automationTimers.values()) clearTimeout(timer);
   automationTimers.clear();
-  for (const task of state.automation) {
-    if (!task.enabled || !task.intervalHours) continue;
-    const arm = () => {
-      const timer = setTimeout(async () => {
-        await runAutomation(task, '定时');
-        if (task.enabled && task.intervalHours) arm();
-      }, task.intervalHours * 60 * 60 * 1000);
-      automationTimers.set(task.id, timer);
-    };
-    arm();
+  for (const task of state.automation) armTask(task.id);
+}
+
+// The next run is counted from the last run (persisted), not from app start,
+// so overdue tasks run shortly after launch and editing never resets others.
+function armTask(taskId) {
+  clearTimeout(automationTimers.get(taskId));
+  automationTimers.delete(taskId);
+  const task = state.automation.find((t) => t.id === taskId);
+  if (!task || !task.enabled || !task.intervalHours || runningTasks.has(taskId)) return;
+  if (!task.lastRunAt && !task.scheduledFrom) {
+    task.scheduledFrom = Date.now();
+    save();
   }
+  const due = (task.lastRunAt || task.scheduledFrom) + task.intervalHours * 60 * 60 * 1000;
+  const delay = Math.max(10000, due - Date.now());
+  automationTimers.set(taskId, setTimeout(() => {
+    if (!runningTasks.has(taskId)) runAutomation(task, '定时');
+  }, delay));
 }
 
 async function runAutomation(task, source) {
+  runningTasks.add(task.id);
+  clearTimeout(automationTimers.get(task.id));
+  try {
+    return await executeAutomation(task, source);
+  } finally {
+    runningTasks.delete(task.id);
+    armTask(task.id);
+  }
+}
+
+async function executeAutomation(task, source) {
   const model = task.modelId ? modelById(task.modelId) : usableModels()[0];
   const startedAt = Date.now();
   let status = 'success';
@@ -933,14 +953,14 @@ function renderProfile() {
     '<div class="card">' +
       '<div class="row"><img src="../assets/icon.png" alt="" style="width:52px;height:52px;border-radius:14px">' +
       '<div><div class="model-name">X Agnt HUB</div>' +
-      '<div class="model-id">版本 V26.12.23 · Windows 桌面端 AI 智能中枢</div></div></div>' +
+      '<div class="model-id">版本 V26.12.24 · Windows 桌面端 AI 智能中枢</div></div></div>' +
       '<p class="muted" style="margin-top:14px;line-height:1.8">永鑫科技（YONGXIN TECHNOLOGY）<br>作者：周永鑫（GitHub: zhouyongxin7）</p>' +
       '<div class="card-actions">' +
         '<button class="btn primary" id="check-update">检查版本更新</button>' +
         '<button class="btn" id="open-repo">打开 GitHub 仓库</button>' +
       '</div>' +
       '<p class="muted small" style="margin-top:14px;line-height:1.7">数据保存在本机用户目录；API Key 使用 Electron safeStorage（Windows DPAPI）加密。' +
-      '敏感操作（删除、发送、支付等）不会被自动化擅自执行。</p>' +
+      '自动化目前只让模型生成文字结果，不会删除文件、发送信息或支付。</p>' +
     '</div>';
 
   $$('#section-profile [data-model-toggle]').forEach((el) => {

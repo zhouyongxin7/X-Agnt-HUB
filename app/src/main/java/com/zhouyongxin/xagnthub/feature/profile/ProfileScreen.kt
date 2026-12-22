@@ -242,7 +242,7 @@ fun ProfileScreen(
                     Text("X Agnt HUB", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "版本 V26.12.23 · Android 移动端 AI 智能中枢\n" +
+                        "版本 V26.12.24 · Android 移动端 AI 智能中枢\n" +
                             "多 AI 模型集成 · 多智能体协作 · 自动化任务管理\n" +
                             "永鑫科技（YONGXIN TECHNOLOGY）\n" +
                             "作者：周永鑫（GitHub: zhouyongxin7）",

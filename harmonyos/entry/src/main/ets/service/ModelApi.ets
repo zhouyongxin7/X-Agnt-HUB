@@ -58,6 +58,16 @@ export class ModelApi {
     return base + '/chat/completions';
   }
 
+  /** Plain http would expose the key, so allow it only on this device or the LAN. */
+  private static leaksKey(endpoint: ModelEndpoint): boolean {
+    const url: string = endpoint.baseUrl.trim().toLowerCase();
+    if (!url.startsWith('http://') || endpoint.apiKey.trim().length === 0) {
+      return false;
+    }
+    const local: RegExp = /^http:\/\/(localhost|\[::1\]|[a-z0-9-]+\.local|(127|10)(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(:\d+)?(\/|$)/;
+    return !local.test(url);
+  }
+
   private static applyTokenBudget(
     endpoint: ModelEndpoint, payload: ChatRequestJson, budget: number
   ): void {
@@ -82,6 +92,9 @@ export class ModelApi {
   private static async postChat(
     endpoint: ModelEndpoint, payload: ChatRequestJson
   ): Promise<string> {
+    if (ModelApi.leaksKey(endpoint)) {
+      throw new Error('公网地址请使用 https://，http 会让 API Key 明文传输');
+    }
     const request: http.HttpRequest = http.createHttp();
     try {
       const header: Record<string, string> = {

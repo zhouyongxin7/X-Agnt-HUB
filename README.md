@@ -6,7 +6,7 @@
 
 **AI 智能中枢 · ONE HUB. EVERY AI.**
 
-安卓 / 鸿蒙 / iOS / Windows 四端完美适配 · 功能互通
+安卓 / 鸿蒙 / iOS / Windows 四端适配
 
 [简体中文](README.md) · [English](README.en.md) · [下载最新版](https://github.com/zhouyongxin7/X-Agnt-HUB/releases)
 
@@ -28,23 +28,23 @@ X Agnt HUB 把所有 AI 集成到一个地方：一个中央总控 AI + 多个�
 - **AI 对话** — 多模型切换、指定 Agent 对话、流式回答、多轮上下文、对话历史。
 - **总控协作** — 总控拆解任务，按角色分配给专业 Agent 分工执行，最后整合交付。
 - **Agent 管理** — 预置 CEO / COO / CTO / 设计部 / 研究部 / 数据部 / 办公部 / 执行部，
-  可增删改、绑定模型、设置系统提示词与权限范围。
+  可增删改、绑定模型、设置系统提示词与权限标注。
 - **自动化** — 立即运行、定时调度（每小时 / 每 6 小时 / 每 12 小时 / 每天）、运行日志；
-  删除文件、发送信息、支付等敏感操作必须二次确认。
+  目前只生成文字结果，不会删除文件、发送信息或支付。
 - **液态玻璃 UI** — 全页面 Apple Liquid Glass，底部导航拖动跟随、弹簧回弹。
 - **安全** — API Key 本地加密存储，不写死在源码、不上传；数据默认保存在本机。
 
 ## 📥 下载安装
 
-最新版 **V26.12.23**，四个平台均在
+最新版 **V26.12.24**，四个平台均在
 [Releases](https://github.com/zhouyongxin7/X-Agnt-HUB/releases) 发布页：
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
-| Android | `XAgntHUB-26.12.23.apk` | 直接安装；鸿蒙设备通过卓易通安装 |
-| HarmonyOS 原生 | `XAgntHUB-26.12.23-harmonyos-signed.hap` | 电脑 hdc / DevEco 安装 |
-| iOS | `XAgntHUB-26.12.23-ios-unsigned.ipa` | AltStore / Xcode 自签侧载 |
-| Windows | `XAgntHUB-26.12.23-Setup.exe` | 双击安装 |
+| Android | `XAgntHUB-26.12.24.apk` | 直接安装；鸿蒙设备通过卓易通安装 |
+| HarmonyOS 原生 | `XAgntHUB-26.12.24-harmonyos-signed.hap` | 测试证书签名，商用鸿蒙手机可能无法安装 |
+| iOS | `XAgntHUB-26.12.24-ios-unsigned.ipa` | AltStore / Xcode 自签侧载 |
+| Windows | `XAgntHUB-26.12.24-Setup.exe` | 双击安装 |
 
 ## 🚀 快速开始
 
@@ -63,7 +63,7 @@ X Agnt HUB 把所有 AI 集成到一个地方：一个中央总控 AI + 多个�
 | iOS | Swift · SwiftUI |
 | Windows | Electron |
 
-四端功能一致、数据格式互通，源码分别在 `app/`、`harmonyos/`、`ios/`、`windows/`，
+各端数据独立保存，暂不支持跨设备同步。源码分别在 `app/`、`harmonyos/`、`ios/`、`windows/`，
 均由 GitHub Actions 云端构建发布。
 
 

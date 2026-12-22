@@ -88,7 +88,7 @@ fun AutomationScreen(
         item {
             Text(
                 "任务会真实调用所选模型执行并把结果写入日志；开启定时后由系统在后台周期执行" +
-                    "（需联网）。删除文件、发送信息、支付等敏感操作不会被自动执行，必须二次确认。",
+                    "（需联网）。目前只生成文字结果，不会删除文件、发送信息或支付。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

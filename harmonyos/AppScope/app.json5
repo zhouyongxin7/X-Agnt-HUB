@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.zhouyongxin.xagnthub",
     "vendor": "YONGXIN TECHNOLOGY",
-    "versionCode": 261223,
-    "versionName": "26.12.23",
+    "versionCode": 261224,
+    "versionName": "26.12.24",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

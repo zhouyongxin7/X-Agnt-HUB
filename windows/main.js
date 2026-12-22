@@ -133,7 +133,17 @@ function chatUrl(endpoint) {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
     throw new Error('Base URL 格式不正确');
   }
+  if (url.protocol === 'http:' && String((endpoint && endpoint.apiKey) || '').trim() && !isLocalHost(url.hostname)) {
+    throw new Error('Base URL 不安全：公网地址请使用 https://，http 会让 API Key 明文传输');
+  }
   return url.toString();
+}
+
+// Plain http is only acceptable for this machine or the local network.
+function isLocalHost(host) {
+  return host === 'localhost' || host === '[::1]' || host.endsWith('.local') ||
+    /^(127|10)(\.\d{1,3}){3}$/.test(host) || /^192\.168(\.\d{1,3}){2}$/.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}$/.test(host);
 }
 
 function authHeaders(endpoint) {

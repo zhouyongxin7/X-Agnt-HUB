@@ -13,14 +13,22 @@ android {
         applicationId = "com.zhouyongxin.xagnthub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 261223
-        versionName = "26.12.23"
+        versionCode = 261224
+        versionName = "26.12.24"
     }
 
     signingConfigs {
         getByName("debug") {
             enableV1Signing = true
             enableV2Signing = true
+            // A fixed key (from CI secrets) keeps the signature stable so
+            // users can upgrade in place. Without it, the default debug key is used.
+            System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let { path ->
+                storeFile = file(path)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = "xagnthub"
+                keyPassword = System.getenv("KEYSTORE_PASSWORD")
+            }
         }
     }
     buildTypes {

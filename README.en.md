@@ -6,7 +6,7 @@
 
 **AI Command Hub · ONE HUB. EVERY AI.**
 
-Android / HarmonyOS / iOS / Windows — fully adapted, features in sync
+Android / HarmonyOS / iOS / Windows — one app on each platform
 
 [简体中文](README.md) · [English](README.en.md) · [Download](https://github.com/zhouyongxin7/X-Agnt-HUB/releases)
 
@@ -31,9 +31,9 @@ plans, picks the right AI, assigns the work, and integrates the result.
 - **Controller collaboration** — the controller breaks a task down, assigns it
   to specialist agents, and integrates their results.
 - **Agent management** — CEO / COO / CTO / Design / Research / Data / Office /
-  Execution presets; create, edit, bind models, set prompts and permissions.
+  Execution presets; create, edit, bind models, set prompts and permission labels.
 - **Automation** — run now, scheduled runs (hourly / 6h / 12h / daily), run
-  logs; sensitive actions always need your confirmation.
+  logs; automation only generates text and never deletes files, sends messages or pays.
 - **Liquid Glass UI** — Apple-style liquid glass on every page, drag-follow
   bottom tab bar with spring physics.
 - **Security** — API keys encrypted on-device, never hard-coded or uploaded;
@@ -41,15 +41,15 @@ plans, picks the right AI, assigns the work, and integrates the result.
 
 ## 📥 Download
 
-Latest **V26.12.23** for all four platforms on the
+Latest **V26.12.24** for all four platforms on the
 [Releases](https://github.com/zhouyongxin7/X-Agnt-HUB/releases) page:
 
 | Platform | Package | Notes |
 | --- | --- | --- |
-| Android | `XAgntHUB-26.12.23.apk` | Direct install; on HarmonyOS use 卓易通 |
-| HarmonyOS | `XAgntHUB-26.12.23-harmonyos-signed.hap` | Install via hdc / DevEco |
-| iOS | `XAgntHUB-26.12.23-ios-unsigned.ipa` | Sideload with AltStore / Xcode |
-| Windows | `XAgntHUB-26.12.23-Setup.exe` | Double-click to install |
+| Android | `XAgntHUB-26.12.24.apk` | Direct install; on HarmonyOS use 卓易通 |
+| HarmonyOS | `XAgntHUB-26.12.24-harmonyos-signed.hap` | Test-signed; retail HarmonyOS phones may reject it |
+| iOS | `XAgntHUB-26.12.24-ios-unsigned.ipa` | Sideload with AltStore / Xcode |
+| Windows | `XAgntHUB-26.12.24-Setup.exe` | Double-click to install |
 
 ## 🚀 Quick start
 

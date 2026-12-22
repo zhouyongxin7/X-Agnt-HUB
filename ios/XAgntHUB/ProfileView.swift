@@ -76,7 +76,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("关于").font(.headline)
                 Text("X Agnt HUB").font(.title3.weight(.bold))
-                Text("版本 V26.12.23 · iOS 移动端 AI 智能中枢")
+                Text("版本 V26.12.24 · iOS 移动端 AI 智能中枢")
                     .font(.subheadline).foregroundStyle(.secondary)
                 Text("永鑫科技（YONGXIN TECHNOLOGY）").font(.subheadline)
                 Text("作者：周永鑫（GitHub: zhouyongxin7）")

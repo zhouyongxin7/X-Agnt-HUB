@@ -179,7 +179,7 @@ export struct AutomationPage {
                 .fontWeight(FontWeight.Bold)
                 .fontColor(Glass.TEXT)
               Text('新建任务后可立即运行，或设定时周期由系统后台执行（WorkScheduler）。' +
-                '敏感操作运行前会二次确认。')
+                '目前只生成文字结果，不会删除文件、发送信息或支付。')
                 .fontSize(14)
                 .fontColor(Glass.TEXT_SECONDARY)
             }
