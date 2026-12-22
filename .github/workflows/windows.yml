@@ -31,10 +31,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: XAgntHUB-windows
-          path: windows/dist/XAgntHUB-26.12.22-Setup.exe
+          path: windows/dist/XAgntHUB-26.12.23-Setup.exe
 
       - name: Publish to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: V26.12.22
-          files: windows/dist/XAgntHUB-26.12.22-Setup.exe
+          tag_name: V26.12.23
+          files: windows/dist/XAgntHUB-26.12.23-Setup.exe

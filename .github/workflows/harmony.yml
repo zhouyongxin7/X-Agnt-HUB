@@ -45,22 +45,22 @@ jobs:
           print(tpl["bundle-info"].keys())
           PY
           java -jar $LIB/hap-sign-tool.jar sign-profile -keyAlias "openharmony application profile debug" -signAlg SHA256withECDSA -mode localSign -profileCertFile $LIB/OpenHarmonyProfileDebug.pem -inFile /tmp/profile.json -keystoreFile $LIB/OpenHarmony.p12 -outFile /tmp/debug.p7b -keyPwd 123456 -keystorePwd 123456
-          java -jar $LIB/hap-sign-tool.jar sign-app -keyAlias "openharmony application debug" -signAlg SHA256withECDSA -mode localSign -appCertFile /tmp/app-chain.cer -profileFile /tmp/debug.p7b -inFile harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap -keystoreFile $LIB/OpenHarmony.p12 -outFile XAgntHUB-26.12.22-harmonyos-signed.hap -keyPwd 123456 -keystorePwd 123456
-          ls -la XAgntHUB-26.12.22-harmonyos-signed.hap
+          java -jar $LIB/hap-sign-tool.jar sign-app -keyAlias "openharmony application debug" -signAlg SHA256withECDSA -mode localSign -appCertFile /tmp/app-chain.cer -profileFile /tmp/debug.p7b -inFile harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap -keystoreFile $LIB/OpenHarmony.p12 -outFile XAgntHUB-26.12.23-harmonyos-signed.hap -keyPwd 123456 -keystorePwd 123456
+          ls -la XAgntHUB-26.12.23-harmonyos-signed.hap
       - name: Rename HAP
         run: |
           find harmonyos -name "*.hap" -print
-          cp harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap XAgntHUB-26.12.22-harmonyos-unsigned.hap
+          cp harmonyos/entry/build/default/outputs/default/entry-default-unsigned.hap XAgntHUB-26.12.23-harmonyos-unsigned.hap
       - uses: actions/upload-artifact@v4
         with:
           name: XAgntHUB-harmonyos
           path: |
-            XAgntHUB-26.12.22-harmonyos-unsigned.hap
-            XAgntHUB-26.12.22-harmonyos-signed.hap
+            XAgntHUB-26.12.23-harmonyos-unsigned.hap
+            XAgntHUB-26.12.23-harmonyos-signed.hap
       - name: Publish to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: V26.12.22
+          tag_name: V26.12.23
           files: |
-            XAgntHUB-26.12.22-harmonyos-unsigned.hap
-            XAgntHUB-26.12.22-harmonyos-signed.hap
+            XAgntHUB-26.12.23-harmonyos-unsigned.hap
+            XAgntHUB-26.12.23-harmonyos-signed.hap

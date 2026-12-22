@@ -35,29 +35,42 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk XAgntHUB-26.12.22.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk XAgntHUB-26.12.23.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: XAgntHUB-26.12.22
-          path: XAgntHUB-26.12.22.apk
+          name: XAgntHUB-26.12.23
+          path: XAgntHUB-26.12.23.apk
 
-      - name: Publish release V26.12.22
+      - name: Publish release V26.12.23
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: V26.12.22
-          name: X Agnt HUB V26.12.22
+          tag_name: V26.12.23
+          name: X Agnt HUB V26.12.23
           body: |
-            X Agnt HUB 正式版 V26.12.22（Android）
+            X Agnt HUB V26.12.23 — 四端全平台正式版
 
-            - 五个底部导航：首页驾驶舱、AI 对话、Agent 管理、自动化、个人中心
-            - AI 对话：多模型切换、流式回答、多轮上下文、对话历史、指定 Agent 对话
-            - API 管理：OpenAI 兼容接口一套覆盖 OpenAI / DeepSeek / 通义千问 / 智谱 / 自定义，Key 经 Android Keystore 加密存储，带真实连接测试
-            - Agent 管理：预置 CEO/COO/CTO/设计/研究/数据/办公/执行 8 个部门，可增删改、绑定模型、设置系统提示词
-            - 自动化：任务本地管理，执行引擎将在后续版本上线
+            安卓 / 鸿蒙 / iOS / Windows 四端完美适配，功能互通一致：
+            - 集成 AI 智能控制首页、AI 对话、Agent 管理、自动化、个人中心五大板块
+            - 22 家 AI 厂商预置（免费 / 有免费额度 / 付费分组），真实官方 Logo，API Key 申请入口直达
+            - 总控协作：总控拆解任务、多 Agent 分工执行、汇总交付
+            - 自动化任务：定时运行、执行日志、失败重试
+            - Apple 液态玻璃 UI 全页面适配，底部导航拖动跟随
+            - API Key 本地加密存储，不上传、不写死在源码
 
-            安装：下载 XAgntHUB-26.12.22.apk 安装即可（华为鸿蒙设备通过卓易通安装）。
-            使用：打开后到「个人中心 → API 管理」填入你的 API Key 并测试连接，再到「AI 对话」开始使用。
-          files: XAgntHUB-26.12.22.apk
+            本版修复已知问题：
+            - 厂商模型预置全面更新至最新可用模型，旧配置自动迁移
+            - 连接测试改用真实对话验证，修复智谱等厂商误报无效
+            - 对话键盘遮挡、发送按钮、厂商名称显示、卡片水印感等问题修复
+            - 鸿蒙版降低系统版本要求，签名包更新
+
+            下载：
+            - 安卓：XAgntHUB-26.12.23.apk（鸿蒙设备通过卓易通安装）
+            - 鸿蒙原生：XAgntHUB-26.12.23-harmonyos-signed.hap（电脑 hdc / DevEco 安装）
+            - iOS：XAgntHUB-26.12.23-ios-unsigned.ipa（AltStore / Xcode 自签）
+            - Windows：XAgntHUB-26.12.23-Setup.exe
+
+            永鑫科技（YONGXIN TECHNOLOGY）· 作者：周永鑫（zhouyongxin7）
+          files: XAgntHUB-26.12.23.apk
