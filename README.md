@@ -2,7 +2,7 @@
 
 # X Agnt HUB
 
-![X Agnt HUB](docs/homepage.jpg)
+![X Agnt HUB](docs/homepage-v23.jpg)
 
 **AI 智能中枢 · ONE HUB. EVERY AI.**
 
