@@ -71,15 +71,6 @@ Latest **V26.12.23** for all four platforms on the
 Source lives in `app/`, `harmonyos/`, `ios/`, `windows/`, built and released
 by GitHub Actions.
 
-## 📌 Milestones
-
-- V1.0 ✅ Framework, home, navigation, AI chat, API management, real models
-- V1.1 ✅ Multi-model management, agent roles & permissions
-- V1.2 ✅ Controller AI, smart assignment, multi-agent collaboration
-- V1.3 ✅ Automation centre: run now, scheduling, logs, confirmation
-- V2.0 ✅ HarmonyOS native, iOS, Windows — all four platforms
-
----
 
 <div align="center">
 

@@ -66,15 +66,6 @@ X Agnt HUB 把所有 AI 集成到一个地方：一个中央总控 AI + 多个�
 四端功能一致、数据格式互通，源码分别在 `app/`、`harmonyos/`、`ios/`、`windows/`，
 均由 GitHub Actions 云端构建发布。
 
-## 📌 开发阶段
-
-- V1.0 ✅ 应用框架、首页、导航、AI 对话、API 管理、真实模型接入
-- V1.1 ✅ 多模型管理、Agent 创建与角色 / 权限配置
-- V1.2 ✅ 总控 AI、任务智能分配、多 Agent 协作
-- V1.3 ✅ 自动化中心：立即运行、定时调度、运行日志、二次确认
-- V2.0 ✅ HarmonyOS 原生、iOS、Windows 四端全平台
-
----
 
 <div align="center">
 
